@@ -1,4 +1,4 @@
-Welcome to the Data-Science wiki!
+This is a work in progress - a collection of code/tricks useful as a reminder of the syntax
 
 
 | Action  | R |
