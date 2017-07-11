@@ -30,7 +30,7 @@ If there are problems with the download, you can specify the repository URL:
 ```r
 install.packages("rattle", repos="http://rattle.togaware.com")
 ```
-(using-packages--libraries)
+
 ### Using Packages / Libraries	
 Once a package is installed, you will still need to call it before using it (note - no quotes!):
 ```r
