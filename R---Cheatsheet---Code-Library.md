@@ -2,17 +2,19 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 
 |Area              | Action                           | 
 |------------------| -------------------------------- |
-|**General**       | **Installing Packages from CRAN**| 
-|                  |**Using Packages / Libraries**    | 
-|**Data Import**   | **Import CSV**                   |
-|                  | **Import Delimited**             |
-|                  | **Import Excel**                 |
-|                  | **Import JSON**                  | 
-|**Data Wrangling**|**Select rows and columns** |
-|                  |**Make variable names Database friendly**|
-|                   |**Drop Variable**               |
-|                   |**Describing Dataframe and Variables**|
-|                   |**Turn Columns into Rows**      |
+|**General**       | [Installing Packages from CRAN](#installing-packages-from-cran)| 
+|                  |[Using Packages / Libraries](using-packages-libraries)    | 
+|**Data Import**   | [Import CSV](import-csv)         |
+|                  | [Import Delimited] (import-delimeted)            |
+|                  | [Import Excel](import-excel)                 |
+|                  | [Import JSON]                  | 
+|**Data Wrangling**|[Select rows and columns] |
+|                  |[Make variable names Database friendly]|
+|                   |[Drop Variable]               |
+|                   |[Describing Dataframe and Variables]|
+|                   |[Turn Columns into Rows]      |
+
+[create an anchor](#anchors-in-markdown)
 
 ## General	
 ### Installing Packages from CRAN	
@@ -48,7 +50,7 @@ delimited_data <- read.table("C:/Users/.../csv_data.csv", sep = ";", header = TR
 First rows (Headings etc) can be skipped using ```skip =``` More info about importing specific ranges etc available at [CRAN](https://cran.r-project.org/web/packages/readxl/README.html)
 ```r
 library(readxl) 
-excel_data < read_excel("C:/Users/.../excel_data.xlsx", skip = 0, na = "null")
+excel_data <- read_excel("C:/Users/.../excel_data.xlsx", skip = 0, na = "null")
 ```
 
 ### Import JSON	
