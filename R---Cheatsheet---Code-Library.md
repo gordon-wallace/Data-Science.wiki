@@ -1,18 +1,23 @@
 This is a work in progress - a collection of code/tricks useful as a reminder of the syntax
 
-|Area              | Action                           | 
-|------------------| -------------------------------- |
+|Area              | Action                                                         | 
+|------------------| -------------------------------------------------------------- |
 |**General**       | [Installing Packages from CRAN](#installing-packages-from-cran)| 
-|                  |[Using Packages / Libraries](using-packages--libraries)    | 
-|**Data Import**   | [Import CSV](import-csv)         |
-|                  | [Import Delimited] (import-delimeted)            |
-|                  | [Import Excel](import-excel)                 |
-|                  | [Import JSON]                  | 
-|**Data Wrangling**|[Select rows and columns] |
-|                  |[Make variable names Database friendly]|
-|                   |[Drop Variable]               |
-|                   |[Describing Dataframe and Variables]|
-|                   |[Turn Columns into Rows]      |
+|                  | [Using Packages / Libraries](#using-packages--libraries)       | 
+|**Data Import**   | [Import CSV](#import-csv)                                      |
+|                  | [Import Delimited](#import-delimited)                          |
+|                  | [Import Excel](#import-excel)                                  |
+|                  | [Import JSON](#import-json)                                    | 
+|**Data Wrangling**| [Describing Dataframe and Variables](#describing-dataframe-and-variables)|
+|                  | [Select rows and columns](#select-rows-and-columns)            |
+|                  | [Make variable names Database friendly](#make-variable-names-database-friendly)|
+|                  | [Drop Variable](#drop-variable)                                |
+|                  | [Turn Columns into Rows](#turn-columns-into-rows)              |
+|                  | [SQL to Manipulate Dataframes](#sql-to-manipulate-dataframes)  |
+|                  | [SQL connection to Databases](#sql-connection-to-databases)    |
+|                  | [Create Macro](#create-macro)                                  |
+|                  | [Substrings](#substrings)                                      |
+|**Data Visualization**| |
 
 
 ## General	
@@ -25,7 +30,7 @@ If there are problems with the download, you can specify the repository URL:
 ```r
 install.packages("rattle", repos="http://rattle.togaware.com")
 ```
-
+(using-packages--libraries)
 ### Using Packages / Libraries	
 Once a package is installed, you will still need to call it before using it (note - no quotes!):
 ```r
@@ -61,6 +66,28 @@ json_data <- fromJSON("C:/Users/.../json_data.json", flatten = TRUE)
 ```
 
 ## Data Wrangling	
+### Describing Dataframe and Variables	
+Tabular view of data (like spreadsheet) 
+```r
+View(my_data) 
+```
+Print first few rows of data as text in console. Use ```tail()``` to see last few rows 
+```r
+head(my_data) 
+```
+Structure lists all Variables, their type and the first few rows of data 
+```r
+str(my_data) 
+```
+List Variable names 
+```r
+colnames(my_data) 
+```
+Summary Statistics of Variables and counts of NAs 
+```r
+summary(my_data, na.rm=TRUE)
+```
+
 ### Select rows and columns	
 In both the examples below, the first set of conditions applies to rows while the second applies to columns/variables
 Using standard R syntax (need to identify the dataframe and put $ before variable 
@@ -91,27 +118,6 @@ The following code drops the variable ```Surname```
 ```r 
 train_data <- train_data[ , !(names(train_data) %in% "Surname")]
 ```
-### Describing Dataframe and Variables	
-Tabular view of data (like spreadsheet) 
-```r
-View(my_data) 
-```
-Print first few rows of data as text in console. Use ```tail()``` to see last few rows 
-```r
-head(my_data) 
-```
-Structure lists all Variables, their type and the first few rows of data 
-```r
-str(my_data) 
-```
-List Variable names 
-```r
-colnames(my_data) 
-```
-Summary Statistics of Variables and counts of NAs 
-```r
-summary(my_data, na.rm=TRUE)
-```
 
 ### Turn Columns into Rows	
 Transpose (Reshape) columns into rows. 
@@ -135,8 +141,82 @@ my_data_trans <- reshape(my_data,
                 )
 
 ```
+### SQL to Manipulate Dataframes
+The awesome ```sqldf``` library allows you to use SQL with any datasource. 
+This allows you to manipulate an R Dataframe using SQL via a virtual SQLite database
+```r
+library(sqldf)
+my_data_new <- sqldf("
+                     SELECT 
+                        new_id
+                       ,total 
+                     FROM my_data     # R Dataframe
+                     WHERE total >0
+                     ",drv="SQLite", dbname=":memory:"   # This tells R to use the virtual SQLite db
+                     )
 
+# NOTE: Installing Postgres library (RPostgreSQL) makes it the default db, so explicitly tell SQLDF to use the normal SQLite driver.
+```
+### SQL connection to Databases
+The awesome ```sqldf``` library allows you to use SQL with any datasource, including RDBMS. 
+Here is some pass-through SQL that creates (or replaces) two views in a PostgreSQL database
+```r
+library(sqldf)
+sqldf("
+      /* create view that transposes the date fields into rows */
+      create or replace view prototype.test as
+            select 
+            new_id 
+            ,unnest(array['2017-12-31', '2016-12-31', '2015-12-31', '2014-12-31', '2013-12-31', '2012-12-31', '2011-12-31', '2010-12-31', '2009-12-31']) as event_date
+            ,unnest(array[date1 ,date2 ,date3 ,date4 ,date5 ,date6 ,date7 ,date8 ,date9]) as amount
+            from prototype.raw_data
+      ;
+      
+      /* create view that cleans and summarises data for all supporters */
+      create or replace view prototype.summary as
+      select
+      a.new_id
+      ,case when…
 
+      ",user="postgres", password=""
+       ,host="localhost", port=5432, drv="PostgreSQL", dbname="TEST_DB")
+```
+### Create Macro
+```r
+library(gtools)
+cross_tab <- defmacro(df, xvar, yvar,
+                      expr={
+                            prop.table(table(df[,c(xvar,yvar)]), 2)  # 2 = Table of column percentages, 1= row percentages
+                           }
+                      )
 
+cross_tab(my_data,"Survived","Pclass")  # dataframe, X variable, Y variable
+```
+### Substrings
+To carve up strings, use ```gsub```. This code from [Megan Risdal - Exploring Survival on the Titanic
+](https://www.kaggle.com/mrisdal/exploring-survival-on-the-titanic)
+<br>Titles are in the form 'Wallace, Mr. Gordon'
+```r
+# Returns 'Mr' (replace any number of chars [.*] before ', ' with '' and keep everything before the first '.')
+my_data$Title  <- gsub('(.*, )|(\\..*)', '', my_data$Name)   
+
+# Returns 'Mr. Gordon' the title after ', ' (replace any number of chars [.*] before ', ' with '')
+my_data$Title2 <- gsub('(.*, )', '', my_data$Name)  
+
+# Returns 'Wallace, Mr' the title before '.' (keep everything before the first '.' [\\.] then replace any number of chars [.*] afterwards with '')
+my_data$Title3 <- gsub('(\\..*)', '', my_data$Name) 
+```
+
+## Data Visualization
+### Grouped Bar Chart
+```r
+library(ggplot2)
+# Use ggplot2 to visualize the relationship between Age Band & survival of Males
+ggplot(train_data_plus[train_data_plus$Sex=='male',], aes(x = Age_band, fill = factor(Survived))) +
+  geom_bar(stat='count', position='dodge') +   # position ='dodge' puts bars side by side. Remove this for stacked
+  scale_x_continuous(breaks=c(1:11)) +
+  labs(x = 'Age Band') +
+  theme_few()
+```
 
 
