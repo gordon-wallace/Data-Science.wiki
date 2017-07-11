@@ -3,7 +3,7 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |Area              | Action                           | 
 |------------------| -------------------------------- |
 |**General**       | [Installing Packages from CRAN](#installing-packages-from-cran)| 
-|                  |[Using Packages / Libraries](using-packages-libraries)    | 
+|                  |[Using Packages / Libraries](using-packages--libraries)    | 
 |**Data Import**   | [Import CSV](import-csv)         |
 |                  | [Import Delimited] (import-delimeted)            |
 |                  | [Import Excel](import-excel)                 |
@@ -14,7 +14,6 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                   |[Describing Dataframe and Variables]|
 |                   |[Turn Columns into Rows]      |
 
-[create an anchor](#anchors-in-markdown)
 
 ## General	
 ### Installing Packages from CRAN	
