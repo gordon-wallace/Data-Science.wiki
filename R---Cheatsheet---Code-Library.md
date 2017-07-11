@@ -195,15 +195,15 @@ cross_tab(my_data,"Survived","Pclass")  # dataframe, X variable, Y variable
 ### Substrings
 To carve up strings, use ```gsub```. This code from [Megan Risdal - Exploring Survival on the Titanic
 ](https://www.kaggle.com/mrisdal/exploring-survival-on-the-titanic)
-<br>Titles are in the form 'Wallace, Mr. Gordon'
+<br>Names are in the form ```Wallace, Mr. Gordon```
 ```r
 # Returns 'Mr' (replace any number of chars [.*] before ', ' with '' and keep everything before the first '.')
 my_data$Title  <- gsub('(.*, )|(\\..*)', '', my_data$Name)   
 
-# Returns 'Mr. Gordon' the title after ', ' (replace any number of chars [.*] before ', ' with '')
+# Returns 'Mr. Gordon' the characters after ', ' (replace any number of chars [.*] before ', ' with '')
 my_data$Title2 <- gsub('(.*, )', '', my_data$Name)  
 
-# Returns 'Wallace, Mr' the title before '.' (keep everything before the first '.' [\\.] then replace any number of chars [.*] afterwards with '')
+# Returns 'Wallace, Mr' the characters before '.' (keep everything before the first '.' [\\.] then replace any number of chars [.*] afterwards with '')
 my_data$Title3 <- gsub('(\\..*)', '', my_data$Name) 
 ```
 
