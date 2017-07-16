@@ -4,6 +4,7 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |------------------| -------------------------------------------------------------- |
 |**General**       | [Installing Packages from CRAN](#installing-packages-from-cran)| 
 |                  | [Using Packages / Libraries](#using-packages--libraries)       | 
+|                  | [Set Working Directory](#set-working-directory)                |
 |**Data Import**   | [Import CSV](#import-csv)                                      |
 |                  | [Import Delimited](#import-delimited)                          |
 |                  | [Import Excel](#import-excel)                                  |
@@ -13,7 +14,10 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [Make variable names Database friendly](#make-variable-names-database-friendly)|
 |                  | [Change Variable Type](#change-variable-type)                  |
 |                  | [Drop Variable](#drop-variable)                                |
+|                  | [Fill in Missing Values](#fill-in-missing-values)              |
+|                  | [Rank and Sort](#rank-and-sort)                                |
 |                  | [Turn Columns into Rows](#turn-columns-into-rows)              |
+|                  | [Combine rows from 2 Dataframes](#combine-rows-from-2-dataframes)|
 |                  | [SQL to Manipulate Dataframes](#sql-to-manipulate-dataframes)  |
 |                  | [SQL connection to Databases](#sql-connection-to-databases)    |
 |                  | [Create Macro](#create-macro)                                  |
@@ -37,6 +41,15 @@ install.packages("rattle", repos="http://rattle.togaware.com")
 Once a package is installed, you will still need to call it before using it (note - no quotes!):
 ```r
 library(readxl)
+```
+
+### Set Working Directory
+```r
+# Display current location of Working Directory 
+getwd()
+
+# Set Working Directory - use / or \\ in path as \ is an escape character in R
+setwd("C:/Users/.../Data")
 ```
 
 ## Data Import	
@@ -136,6 +149,20 @@ The following code drops the variable ```Surname```
 ```r 
 train_data <- train_data[ , !(names(train_data) %in% "Surname")]
 ```
+### Fill in Missing Values
+```r
+# If Age is missing, replace with median Age, otherwise leave as is 
+my_data$Age <- ifelse(is.na(my_data$Age), median(my_data$Age, na.rm = TRUE), my_data$Age)
+```
+
+### Rank and Sort
+```r
+# Create Rank variable based on donations_sum within each Category of group_var
+my_data$donations_rank <- ave(my_data$donations_sum, my_data$group_var, FUN=rank)
+
+# Sort Dataframe by group_var and new Rank variable
+my_data <- my_data[order(sims_sumy$group_var, sims_sumy$donations_rank),] 
+```
 
 ### Turn Columns into Rows	
 Transpose (Reshape) columns into rows. 
@@ -159,6 +186,14 @@ my_data_trans <- reshape(my_data,
                 )
 
 ```
+
+### Combine rows from 2 Dataframes
+Columns are matched by name, and any missing columns with be filled with NA
+```r
+library('dplyr')
+all_data <- bind_rows("Data1" = my_data1, "Data2" = my_data2, .id = "Dataset")
+```
+
 ### SQL to Manipulate Dataframes
 The awesome ```sqldf``` library allows you to use SQL with any datasource. 
 This allows you to manipulate an R Dataframe using SQL via a virtual SQLite database
