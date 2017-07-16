@@ -11,6 +11,7 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |**Data Wrangling**| [Describing Dataframe and Variables](#describing-dataframe-and-variables)|
 |                  | [Select rows and columns](#select-rows-and-columns)            |
 |                  | [Make variable names Database friendly](#make-variable-names-database-friendly)|
+|                  | [Change Variable Type](#change-variable-type)                  |
 |                  | [Drop Variable](#drop-variable)                                |
 |                  | [Turn Columns into Rows](#turn-columns-into-rows)              |
 |                  | [SQL to Manipulate Dataframes](#sql-to-manipulate-dataframes)  |
@@ -18,6 +19,7 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [Create Macro](#create-macro)                                  |
 |                  | [Substrings](#substrings)                                      |
 |**Data Visualization**| |
+|**Machine Learning**| [Create Training and Testing dataframes](#create-training-and-testing-dataframes) |
 
 
 ## General	
@@ -111,6 +113,22 @@ dbSafeNames = function(names) {
     } 
 colnames(my_data) = dbSafeNames(colnames(my_data)) 
 summary(my_data)
+```
+
+### Change Variable Type
+```r
+# Transform mis-imported Character fields to Numeric
+my_data <- transform(my_data, donation_2017 = as.numeric(donation_2017), donation_2016 = as.numeric(donation_2016))
+
+# Change Character to Factor (vars with categories) to avoid problems when modelling
+# Nominal (no order)
+my_data$Gender <- factor(my_data$Gender)
+
+# Ordinal (ordered)
+my_data$Donation_category <- factor(my_data$Donation_category, levels = c("low","medium","high"), ordered = TRUE)
+
+# Change ALL Character Variables to Factors
+my_data[sapply(my_data, is.character)] <- lapply(my_data[sapply(my_data, is.character)], as.factor)
 ```
 
 ### Drop Variable	
@@ -220,3 +238,16 @@ ggplot(train_data_plus[train_data_plus$Sex=='male',], aes(x = Age_band, fill = f
 ```
 
 
+
+
+
+## Machine Learning
+### Create Training and Testing dataframes
+```r
+# Create new variable 'train' and assign 1 or 0 in 80/20 proportion via random uniform dist
+my_data$train <- ifelse(runif(nrow(my_data)) <0.8, 1, 0)
+
+# Create separate Training and Test dataframes and remove 'train' variable 
+my_data_train <- my_data[my_data$train == 1, !(names(my_data) %in% "train")]
+my_data_test  <- my_data[my_data$train == 0, !(names(my_data) %in% "train")]
+```
