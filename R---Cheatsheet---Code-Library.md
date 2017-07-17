@@ -15,6 +15,7 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [Change Variable Type](#change-variable-type)                  |
 |                  | [Drop Variable](#drop-variable)                                |
 |                  | [Fill in Missing Values](#fill-in-missing-values)              |
+|                  | [Recode Variables](#recode-variables)                          |
 |                  | [Rank and Sort](#rank-and-sort)                                |
 |                  | [Turn Columns into Rows](#turn-columns-into-rows)              |
 |                  | [Combine rows from 2 Dataframes](#combine-rows-from-2-dataframes)|
@@ -24,9 +25,11 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [Substrings](#substrings)                                      |
 |**Data Visualization**| [Table - Crosstab - Two Variables](#table---crosstab---two-variables)    |
 |                  | [Table - Crosstab - Multiple Variables](#table---crosstab---multiple-variables) |
-|                  | [Chart - Grouped Bar](#chart---grouped-bar)                    |
+|                  | [Chart - Bar Chart - 100% Stacked](#chart---bar-chart---100pc-stacked)  |
+|                  | [Chart - Bar Chart - Grouped](#chart---bar-chart---grouped)            |
+|                  | [Chart - Histogram](#chart--histogram)                          |
 |**Machine Learning**| [Create Training and Testing dataframes](#create-training-and-testing-dataframes) |
-
+Chart - Bar Chart - 100% Stacked
 
 ## General	
 ### Installing Packages from CRAN	
@@ -155,6 +158,16 @@ train_data <- train_data[ , !(names(train_data) %in% "Surname")]
 ```r
 # If Age is missing, replace with median Age, otherwise leave as is 
 my_data$Age <- ifelse(is.na(my_data$Age), median(my_data$Age, na.rm = TRUE), my_data$Age)
+```
+### Recode Variables
+This is the equivalent of a ```case when``` in SQL
+```r
+# Age Band
+my_data$Age_band <- 'NA'
+my_data$Age_band[my_data$Age >= 40] <- '40+'
+my_data$Age_band[my_data$Age <  40] <- '10-39'
+my_data$Age_band[my_data$Age <  10] <- '0-9'
+my_data$Age_band <- factor(my_data$Age_band)
 ```
 
 ### Rank and Sort
@@ -303,38 +316,78 @@ male   1                77  45
        3               300  47
 ```
 
-### Chart - Bar Chart - 100% Stacked
-```ggplot2``` can do some pretty cool things.
+### Chart - Bar Chart - 100pc Stacked
+```ggplot2``` can do some pretty cool things, especially when combined with these libraries:
 ```r
 library(ggplot2)
 library(ggthemes) 
 library(scales) 
-# 100% Stacked Bar chart: Sex & Survival
+```
+
+```r
 ggplot(my_data[my_data$dataset == 'Train',], aes(x = Sex, y = 100, fill = factor(Survived_flag))) +
   geom_bar(position = "fill",stat = "identity") +
   scale_y_continuous(labels = percent_format()) +
   labs(x = 'Sex', y = 'Proportion') +
   theme_few()
 ```
+![100% Stacked Bar Chart](https://user-images.githubusercontent.com/29695706/28253339-179bca66-6ae6-11e7-8427-885a2e814ae4.png)
 
-
-### Chart - Grouped Bar
+### Chart - Bar Chart - Grouped
 ```r
-library(ggplot2)
-library(ggthemes) 
-library(scales) 
 # Use ggplot2 to visualize the relationship between Age Band & survival of Males
 ggplot(my_data[my_data$Sex=='male',], aes(x = Age_band, fill = factor(Survived))) +
   geom_bar(stat='count', position='dodge') +   # position ='dodge' puts bars side by side. Remove this for stacked
   scale_x_continuous(breaks=c(1:11)) +
   labs(x = 'Age Band') +
   theme_few()
-
 ```
+![Grouped Bar Chart](https://user-images.githubusercontent.com/29695706/28253471-aac4a2a8-6ae7-11e7-834f-41cf49d9479c.png)
 
+or to create a Bar Chart from a Table...
+```r
+# First create the table
+table1 <- table(my_data[,c("Gender","Ticket_class")])
 
+# Then plot the table
+barplot(table1
+        , main="Counts of Gender by Ticket Class"
+        , xlab="Ticket Class", ylab="Frequency", col=c("darkblue","red")
+        , legend = rownames(table1), beside=TRUE
+        )
+```
+![](https://user-images.githubusercontent.com/29695706/28254011-492a8e0e-6aec-11e7-9b9e-c7bdd3f5400d.png)
 
+### Chart - Histogram
+This produces a single, smooth Density Plot
+```r
+ggplot(all_data[train_data$Sex == 'male' & train_data$Survived == 1, ], 
+       aes(x = Age)) +
+  geom_density(fill = '#99d6ff', alpha=0.4) + 
+  geom_vline(aes(xintercept=median(Age, na.rm=T)),
+             colour='red', linetype='dashed', lwd=1) +
+  labs(x = 'Male age of Survivors') +
+  theme_few()
+```
+![density plot](https://user-images.githubusercontent.com/29695706/28253678-9b13fbc2-6ae9-11e7-95f5-4515f4dbb6b7.png)
 
+This produces two Histograms, side by side
+```r
+# Set Parameter to print graphs side-by-side
+par(mfrow=c(1,2)) 
+
+hist(all_data[all_data$Survived == '1' & all_data$Sex == 'male',"Age"]
+           , freq=F, main='Age: Male Survivors', xlab = 'Age', col='darkgreen', ylim=c(0,0.04)
+     )
+
+hist(all_data[all_data$Survived == '0' & all_data$Sex == 'male',"Age"]
+           , freq=F, main='Age: Male Non-Survivors', xlab = 'Age', col='lightgreen', ylim=c(0,0.04)
+     )
+
+# Reset Parameter to single output
+par(mfrow=c(1,1)) 
+```
+![histogram](https://user-images.githubusercontent.com/29695706/28253688-b01a6d8a-6ae9-11e7-95e1-eb5220aa0b89.png)
 
 ## Machine Learning
 ### Create Training and Testing dataframes
