@@ -5,6 +5,7 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |**General**       | [Installing Packages from CRAN](#installing-packages-from-cran)| 
 |                  | [Using Packages / Libraries](#using-packages--libraries)       | 
 |                  | [Set Working Directory](#set-working-directory)                |
+|                  | [Clean up Working Environment](#clean-up-working-environment)  |
 |**Data Import**   | [Import CSV](#import-csv)                                      |
 |                  | [Import Delimited](#import-delimited)                          |
 |                  | [Import Excel](#import-excel)                                  |
@@ -56,6 +57,11 @@ getwd()
 
 # Set Working Directory - use / or \\ in path as \ is an escape character in R
 setwd("C:/Users/.../Data")
+```
+### Clean up Working Environment
+This will remove pretty much everything from the Working Environment
+```r
+rm(list = ls())
 ```
 
 ## Data Import	
