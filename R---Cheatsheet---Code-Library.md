@@ -22,7 +22,9 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [SQL connection to Databases](#sql-connection-to-databases)    |
 |                  | [Create Macro](#create-macro)                                  |
 |                  | [Substrings](#substrings)                                      |
-|**Data Visualization**| |
+|**Data Visualization**| [Table - Crosstab - Two Variables](#table---crosstab---two-variables)    |
+|                  | [Table - Crosstab - Multiple Variables](#table---crosstab---multiple-variables) |
+|                  | [Chart - Grouped Bar](#chart---grouped-bar)                    |
 |**Machine Learning**| [Create Training and Testing dataframes](#create-training-and-testing-dataframes) |
 
 
@@ -261,15 +263,73 @@ my_data$Title3 <- gsub('(\\..*)', '', my_data$Name)
 ```
 
 ## Data Visualization
-### Grouped Bar Chart
+### Table - Crosstab - Two Variables
+This produces a simple X vs Y text table in the Console.
+Adding a third (or more) variables, ie: ```c("Gender","Ticket_class","Adult_flag")``` creates a separate table for each level of the extra variables.
+```r
+# Counts
+table(my_data[,c("Gender","Ticket_class")])
+
+        Ticket_class
+Gender     1   2   3
+  female  94  76 144
+  male   122 108 347
+```
+
+```r
+# Percentages
+# 1 = row percentages,  2 = column percentages, blank = table percentages 
+prop.table(table(my_data[,c("Gender","Ticket_class")]), 2) 
+
+         Ticket_class
+Gender           1         2         3
+  female 0.4351852 0.4130435 0.2932790
+  male   0.5648148 0.5869565 0.7067210
+```
+
+### Table - Crosstab - Multiple Variables
+This uses standard R formula notation to creates a text table displayed like an Excel Pivot table
+```r
+# The last variable defines the columns, the previous vars the nested rows
+ftable(xtabs(~ Gender + Ticket_class + Adult_flag, data=my_data)) 
+
+             Adult_flag No Yes
+Gender Ticket_class                 
+female 1                 3  91
+       2                 6  70
+       3                72  72
+male   1                77  45
+       2                91  17
+       3               300  47
+```
+
+### Chart - Bar Chart - 100% Stacked
+```ggplot2``` can do some pretty cool things.
 ```r
 library(ggplot2)
+library(ggthemes) 
+library(scales) 
+# 100% Stacked Bar chart: Sex & Survival
+ggplot(my_data[my_data$dataset == 'Train',], aes(x = Sex, y = 100, fill = factor(Survived_flag))) +
+  geom_bar(position = "fill",stat = "identity") +
+  scale_y_continuous(labels = percent_format()) +
+  labs(x = 'Sex', y = 'Proportion') +
+  theme_few()
+```
+
+
+### Chart - Grouped Bar
+```r
+library(ggplot2)
+library(ggthemes) 
+library(scales) 
 # Use ggplot2 to visualize the relationship between Age Band & survival of Males
-ggplot(train_data_plus[train_data_plus$Sex=='male',], aes(x = Age_band, fill = factor(Survived))) +
+ggplot(my_data[my_data$Sex=='male',], aes(x = Age_band, fill = factor(Survived))) +
   geom_bar(stat='count', position='dodge') +   # position ='dodge' puts bars side by side. Remove this for stacked
   scale_x_continuous(breaks=c(1:11)) +
   labs(x = 'Age Band') +
   theme_few()
+
 ```
 
 
