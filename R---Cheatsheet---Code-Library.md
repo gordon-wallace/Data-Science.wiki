@@ -10,6 +10,7 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [Import Delimited](#import-delimited)                          |
 |                  | [Import Excel](#import-excel)                                  |
 |                  | [Import JSON](#import-json)                                    | 
+|**Data Export**   | [Export CSV](#export-csv)                                      |
 |**Data Wrangling**| [Describing Dataframe and Variables](#describing-dataframe-and-variables)|
 |                  | [Select rows and columns](#select-rows-and-columns)            |
 |                  | [Make variable names Database friendly](#make-variable-names-database-friendly)|
@@ -32,6 +33,7 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [Chart - Scatter Plot](#chart---scatter-plot)                   |
 |                  | [Chart - Boxplot](#chart---boxplot)                             | 
 |**Machine Learning**| [Create Training and Testing dataframes](#create-training-and-testing-dataframes) |
+|                    | [Decision Trees - CART](#decision-trees---cart)               |
 
 ## General	
 ### Installing Packages from CRAN	
@@ -90,6 +92,11 @@ To flatten out Nested data use ```flatten = TRUE ```
 ```r
 library(jsonlite) 
 json_data <- fromJSON("C:/Users/.../json_data.json", flatten = TRUE)
+```
+## Data Export
+### Export CSV
+```r
+write.table(my_data, file = "my_data.csv", col.names = TRUE, row.names = FALSE, sep = ",")
 ```
 
 ## Data Wrangling	
@@ -436,3 +443,121 @@ my_data$train <- ifelse(runif(nrow(my_data)) <0.8, 1, 0)
 my_data_train <- my_data[my_data$train == 1, !(names(my_data) %in% "train")]
 my_data_test  <- my_data[my_data$train == 0, !(names(my_data) %in% "train")]
 ```
+
+### Decision Trees - CART
+Easy to follow description of Trees, Random Forest, Boosting [here](https://www.analyticsvidhya.com/blog/2016/04/complete-tutorial-tree-based-modeling-scratch-in-python/#six)<br>
+Detailed pdf with lots of code Decision Trees in R and Rattle [here](http://onepager.togaware.com/DTreesR.pdf)
+
+You will need the following libraries:
+```r
+library(rpart)
+library(caret)
+library(rpart.plot)
+```
+
+```caret``` is a machine learning library that implements different algorithms, but with a consistent interface
+```
+# Set the seed for Cross-Validation so different models can be compared
+set.seed(42)
+
+# Create model called 'model3' using caret
+model3 <- train(Survived_flag ~ Pclass + Age_imputed + Sex + Fare + SibSp, # Modelling Survived_flag from other vars
+                data = all_data[all_data$dataset=='Train',],        # Use only the training data
+                method = "rpart",                                   # Use the CART algorithm (single Decision Tree)
+                tuneLength = 5,                                     # Maximum number of levels           
+                trControl = trainControl( method = "cv"             # Use cross-validation
+                                          ,number = 5               # Use 5 folds for cross-validation
+                                          ,classProbs = TRUE)
+                )
+```
+To Create the Tree Plot
+```r
+rpart.plot(model3$finalModel)
+```
+![CART Tree Plot](https://user-images.githubusercontent.com/29695706/28257308-25810502-6b0d-11e7-8596-49a9d03a6f19.png)
+
+To get an idea of how well the model predicts, based on the Cross-Validation, just print the model
+```r
+model3
+```
+This returns:
+```
+CART 
+
+891 samples
+  5 predictor
+  2 classes: 'No', 'Yes' 
+
+No pre-processing
+Resampling: Cross-Validated (5 fold) 
+Summary of sample sizes: 712, 713, 714, 713, 712 
+Resampling results across tuning parameters:
+
+  cp          Accuracy   Kappa    
+  0.00877193  0.8182075  0.6029042
+  0.01169591  0.8204674  0.6069500
+  0.01461988  0.8114468  0.5892096
+  0.03070175  0.7890122  0.5477680
+  0.44444444  0.6690198  0.1837189
+
+Accuracy was used to select the optimal model using  the largest value.
+The final value used for the model was cp = 0.01169591.
+```
+
+To get an idea of how well the model worked on the Training data
+```r
+train_data_plus$Survived_model3 <- predict(model3, newdata = train_data_plus)
+table(train_data_plus[,c("survived_flag","Survived_model3")])
+```
+
+To see what variables are being used in the predictions, use:
+```predictors(model3)```
+
+Which returns:
+```r
+[1] "Sexmale"     "Age_imputed" "SibSp"       "Pclass"      "Fare"   
+```
+
+To use the model to classify/predict the Test data
+```r
+test_data$model3 <- predict(model3, newdata = test_data)
+```
+### Decision Trees - Random Forest
+```r
+model4 <- train(Survived_flag ~ Pclass + Age_imputed + Sex + Fare + SibSp, # Modelling Survived_flag from other vars
+               data = all_data[all_data$dataset=='Train',],    # Use only the training data
+               method = "rf",                                  # Use the "random forest" algorithm
+               trControl = trainControl(method = "cv",         # Use cross-validation
+                                        number = 5)            # Use 5 folds for cross-validation
+               )
+```
+To get an idea of how well the model predicts, based on the Cross-Validation, just print the model
+```r
+model4
+```
+
+```
+Random Forest 
+
+891 samples
+  6 predictor
+  2 classes: '0', '1' 
+
+No pre-processing
+Resampling: Cross-Validated (5 fold) 
+Summary of sample sizes: 713, 712, 714, 713, 712 
+Resampling results across tuning parameters:
+
+  mtry  Accuracy   Kappa    
+  2     0.8249743  0.6208563
+  4     0.8339192  0.6401668
+  6     0.8203601  0.6174904
+
+Accuracy was used to select the optimal model using  the largest value.
+The final value used for the model was mtry = 4.
+```
+To plot the Classification error by number of trees (overall and for each of the categories of the variable to be predicted)
+```r
+plot(model4$finalModel)
+```
+![Random Forest Model Error Plot](https://user-images.githubusercontent.com/29695706/28257801-bf06c25e-6b10-11e7-95c5-098857878551.png)
