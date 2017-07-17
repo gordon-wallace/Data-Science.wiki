@@ -25,11 +25,12 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [Substrings](#substrings)                                      |
 |**Data Visualization**| [Table - Crosstab - Two Variables](#table---crosstab---two-variables)    |
 |                  | [Table - Crosstab - Multiple Variables](#table---crosstab---multiple-variables) |
-|                  | [Chart - Bar Chart - 100% Stacked](#chart---bar-chart---100pc-stacked)  |
+|                  | [Chart - Bar Chart - Stacked](#chart---bar-chart---stacked)  |
 |                  | [Chart - Bar Chart - Grouped](#chart---bar-chart---grouped)            |
-|                  | [Chart - Histogram](#chart--histogram)                          |
+|                  | [Chart - Histogram](#chart---histogram)                         |
+|                  | [Chart - Scatter Plot](#chart---scatter-plot)                   |
+|                  | [Chart - Boxplot](#chart---boxplot)                             | 
 |**Machine Learning**| [Create Training and Testing dataframes](#create-training-and-testing-dataframes) |
-Chart - Bar Chart - 100% Stacked
 
 ## General	
 ### Installing Packages from CRAN	
@@ -316,14 +317,14 @@ male   1                77  45
        3               300  47
 ```
 
-### Chart - Bar Chart - 100pc Stacked
+### Chart - Bar Chart - Stacked
 ```ggplot2``` can do some pretty cool things, especially when combined with these libraries:
 ```r
 library(ggplot2)
 library(ggthemes) 
 library(scales) 
 ```
-
+For 100% Stacked Bar Chart
 ```r
 ggplot(my_data[my_data$dataset == 'Train',], aes(x = Sex, y = 100, fill = factor(Survived_flag))) +
   geom_bar(position = "fill",stat = "identity") +
@@ -332,6 +333,17 @@ ggplot(my_data[my_data$dataset == 'Train',], aes(x = Sex, y = 100, fill = factor
   theme_few()
 ```
 ![100% Stacked Bar Chart](https://user-images.githubusercontent.com/29695706/28253339-179bca66-6ae6-11e7-8427-885a2e814ae4.png)
+
+For Stacked Bar Chart by Gender
+```r
+ggplot(train_data_plus, aes(x = Age_band, fill = factor(Survived))) +
+  geom_bar(stat='count') +   
+  scale_x_continuous(breaks=c(1:11)) +
+  facet_grid(.~Sex) +      # create separate plots in boxes
+  labs(x = 'Age Band') +
+  theme_few()
+```
+![Stacked Bar Chart by Gender](https://user-images.githubusercontent.com/29695706/28254394-cd1410d4-6aef-11e7-971b-0a9fa3b0a3e5.png)
 
 ### Chart - Bar Chart - Grouped
 ```r
@@ -388,6 +400,25 @@ hist(all_data[all_data$Survived == '0' & all_data$Sex == 'male',"Age"]
 par(mfrow=c(1,1)) 
 ```
 ![histogram](https://user-images.githubusercontent.com/29695706/28253688-b01a6d8a-6ae9-11e7-95e1-eb5220aa0b89.png)
+
+### Chart - Scatter Plot
+This example uses Quick Plot 
+```r
+qplot(Age, Fare, colour = Survived, shape = Sex, data = my_data[my_data$Sex == 'male',])
+```
+![Scatter Plot](https://user-images.githubusercontent.com/29695706/28254242-5890f070-6aee-11e7-8dab-4fd305ce1fd2.png)
+
+### Chart - Boxplot
+
+```r
+ggplot(train_data_plus, aes(x = Sex, y = Fare, fill = factor(Pclass))) +
+  geom_boxplot() +
+  geom_hline(aes(yintercept=80), 
+             colour='red', linetype='dashed', lwd=2) +
+  scale_y_continuous(labels=dollar_format()) +
+  theme_few()
+```
+![Boxplot](https://user-images.githubusercontent.com/29695706/28254551-1aa8cf32-6af1-11e7-9548-6dedd0adcbff.png)
 
 ## Machine Learning
 ### Create Training and Testing dataframes
