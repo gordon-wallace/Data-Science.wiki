@@ -1,4 +1,5 @@
-This is a work in progress - a collection of code/tricks useful as a reminder of the syntax
+This is a work in progress - a collection of code/tricks useful as a reminder of the syntax.
+There is a great collection of [official RStudio Cheatsheets](https://www.rstudio.com/resources/cheatsheets/) 
 
 |Area              | Action                                                         | 
 |------------------| -------------------------------------------------------------- |
