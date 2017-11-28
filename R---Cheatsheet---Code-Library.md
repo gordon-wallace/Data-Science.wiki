@@ -92,7 +92,7 @@ delimited_data <- read.table("C:/Users/.../csv_data.csv", sep = ";", header = TR
 First rows (Headings etc) can be skipped using ```skip =``` More info about importing specific ranges etc available at [CRAN](https://cran.r-project.org/web/packages/readxl/README.html)
 ```r
 library(readxl) 
-excel_data <- read_excel("C:/Users/.../excel_data.xlsx", skip = 0, na = "null")
+excel_data <- read_excel("C:/Users/.../excel_data.xlsx", sheet = "My Sheet", skip = 0, na = "null")
 ```
 
 ### Import JSON	
