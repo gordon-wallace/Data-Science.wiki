@@ -46,6 +46,14 @@ If there are problems with the download, you can specify the repository URL:
 ```r
 install.packages("rattle", repos="http://rattle.togaware.com")
 ```
+Sometimes there may be more than one location (libPaths) set up for installed packages. You can check these with the following:
+```r
+.libPaths()
+```
+If there are multiple libPaths, you can specify which to install packages into using the `lib` statement:
+```r
+install.packages("sqldf", lib="D:/ProgramData/R-3.4.1/library")
+```
 
 ### Using Packages / Libraries	
 Once a package is installed, you will still need to call it before using it (note - no quotes!):
