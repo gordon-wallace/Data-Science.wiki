@@ -54,6 +54,10 @@ If there are multiple libPaths, you can specify which to install packages into u
 ```r
 install.packages("sqldf", lib="D:/ProgramData/R-3.4.1/library")
 ```
+You can create a new Library Path with:
+```r
+.libPaths("D:/ProgramData/R-3.4.1/library")
+```
 
 ### Using Packages / Libraries	
 Once a package is installed, you will still need to call it before using it (note - no quotes!):
