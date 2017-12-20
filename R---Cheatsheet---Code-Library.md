@@ -14,6 +14,7 @@ There is a great collection of [official RStudio Cheatsheets](https://www.rstudi
 |**Data Export**   | [Export CSV](#export-csv)                                      |
 |**Data Wrangling**| [Describing Dataframe and Variables](#describing-dataframe-and-variables)|
 |                  | [Select rows and columns](#select-rows-and-columns)            |
+|                  | [Rename column](#rename-column)                                |
 |                  | [Make variable names Database friendly](#make-variable-names-database-friendly)|
 |                  | [Change Variable Type](#change-variable-type)                  |
 |                  | [Drop Variable](#drop-variable)                                |
@@ -145,6 +146,11 @@ charity_data_subset <- charity_data[charity_data$donation_total > 5000 & charity
 ...or use subset function 
 ```r
 charity_data_subset2 <- subset(charity_data, donation_total > 5000 & state == ‘NSW’, select = c(id, donation_total))
+```
+
+### Rename column
+```r
+names(my_data)[names(my_data) == 'old variable name'] <- 'new variable name'
 ```
 
 ### Make variable names Database friendly	
