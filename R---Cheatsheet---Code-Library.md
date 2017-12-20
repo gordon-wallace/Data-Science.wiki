@@ -18,6 +18,7 @@ There is a great collection of [official RStudio Cheatsheets](https://www.rstudi
 |                  | [Make variable names Database friendly](#make-variable-names-database-friendly)|
 |                  | [Change Variable Type](#change-variable-type)                  |
 |                  | [Drop Variable](#drop-variable)                                |
+|                  | [Remove Null Rows and Columns](#remove-null-rows-and-columns)  |
 |                  | [Fill in Missing Values](#fill-in-missing-values)              |
 |                  | [Recode Variables](#recode-variables)                          |
 |                  | [Rank and Sort](#rank-and-sort)                                |
@@ -187,6 +188,13 @@ The following code drops the variable ```Surname```
 ```r 
 train_data <- train_data[ , !(names(train_data) %in% "Surname")]
 ```
+
+### Remove Null Rows and Columns
+This code removes rows and columns that only have null values.
+```r
+df <- df[!apply(is.na(tst), 1, all), !apply(is.na(tst), 2, all) ] # 1 = rows, 2 = columns
+```
+
 ### Fill in Missing Values
 ```r
 # If Age is missing, replace with median Age, otherwise leave as is 
