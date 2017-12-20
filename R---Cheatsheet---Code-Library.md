@@ -301,6 +301,14 @@ my_data$Title2 <- gsub('(.*, )', '', my_data$Name)
 # Returns 'Wallace, Mr' the characters before '.' (keep everything before the first '.' [\\.] then replace any number of chars [.*] afterwards with '')
 my_data$Title3 <- gsub('(\\..*)', '', my_data$Name) 
 ```
+Another useful function is `strsplit` This example by Leon Z.
+```r
+# Get date from file name (eg 'Sales monthly report Aug 17.xlsx')
+date <- strsplit(file, "report ")[[1]]   # splits by "report" into [1] "Sales monthly " and [2] "Aug 17.xlsx"
+date <- strsplit(date[2], "\\.")[[1]]    # splits "Aug 17.xlsx" by the first "." into [1] "Aug 17" and [2] "xlsx"
+date <- date[1]                          # keeps only "Aug 17"
+date <- as.Date(paste0("20", strsplit(as.character(date),' ')[[1]][2], "-", match(strsplit(as.character(date),' ')[[1]][1], month.abb),"-1"))   # splits "Aug 17" by " " into [1] "Aug" and [2] "17" and creates a date by concatenating "20" to "17" for year, using month.abb to convert "Aug" to "8" for month, and setting day = 1
+```
 
 ## Data Visualization
 ### Table - Crosstab - Two Variables
