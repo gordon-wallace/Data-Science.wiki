@@ -309,6 +309,7 @@ date <- strsplit(date[2], "\\.")[[1]]    # splits "Aug 17.xlsx" by the first "."
 date <- date[1]                          # keeps only "Aug 17"
 date <- as.Date(paste0("20", strsplit(as.character(date),' ')[[1]][2], "-", match(strsplit(as.character(date),' ')[[1]][1], month.abb),"-1"))   
 # splits "Aug 17" by " " into [1] "Aug" and [2] "17" and creates a date by concatenating "20" to "17" for year, using month.abb to convert "Aug" to "8" for month, and setting day = 1
+# this returns "2017-08-01"
 ```
 
 ## Data Visualization
