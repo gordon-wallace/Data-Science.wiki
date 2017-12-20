@@ -192,7 +192,7 @@ train_data <- train_data[ , !(names(train_data) %in% "Surname")]
 ### Remove Null Rows and Columns
 This code removes rows and columns that only have null values.
 ```r
-df <- df[!apply(is.na(tst), 1, all), !apply(is.na(tst), 2, all) ] # 1 = rows, 2 = columns
+df <- df[!apply(is.na(df) | df == "", 1, all), !apply(is.na(df) | df == "", 2, all) ] # 1 = rows, 2 = columns
 ```
 
 ### Fill in Missing Values
