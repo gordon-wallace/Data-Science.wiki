@@ -196,10 +196,18 @@ df <- df[!apply(is.na(df) | df == "", 1, all), !apply(is.na(df) | df == "", 2, a
 ```
 
 ### Fill in Missing Values
+To impute missing values with a mean, median etc
 ```r
 # If Age is missing, replace with median Age, otherwise leave as is 
 my_data$Age <- ifelse(is.na(my_data$Age), median(my_data$Age, na.rm = TRUE), my_data$Age)
 ```
+
+To fill all blank rows in a column by copying the last non-null value down until the next non-null row
+```r
+ # This requires tidyr library
+  df2 <- df1 %>% fill("Column1","Column2","Column3")
+```
+
 ### Recode Variables
 This is the equivalent of a ```case when``` in SQL
 ```r
