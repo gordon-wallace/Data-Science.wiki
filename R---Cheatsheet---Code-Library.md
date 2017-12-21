@@ -202,9 +202,9 @@ To impute missing values with a mean, median etc
 my_data$Age <- ifelse(is.na(my_data$Age), median(my_data$Age, na.rm = TRUE), my_data$Age)
 ```
 
-To fill all blank rows in a column by copying the last non-null value down until the next non-null row
+To fill in all blank rows in a column by copying the last non-null value down until the next non-null row then repeating
 ```r
- # This requires tidyr library
+ # This requires tidyr library. Applies fill to 3 columns
   df2 <- df1 %>% fill("Column1","Column2","Column3")
 ```
 
