@@ -37,7 +37,7 @@ There is a great collection of [official RStudio Cheatsheets](https://www.rstudi
 |                  | [Chart - Boxplot](#chart---boxplot)                             | 
 |**Machine Learning**| [Create Training and Testing dataframes](#create-training-and-testing-dataframes) |
 |                    | [Decision Trees - CART](#decision-trees---cart)               |
-|                    | [Principal Components and Factor Analysis](principal-components-and-factor-analysis) |
+|                    | [Principal Components and Factor Analysis](#principal-components-and-factor-analysis) |
 
 ## General	
 ### Installing Packages from CRAN	
@@ -275,10 +275,28 @@ my_data_new <- sqldf("
 # NOTE: Installing Postgres library (RPostgreSQL) makes it the default db, so explicitly tell SQLDF to use the normal SQLite driver.
 ```
 ### SQL connection to Databases
+You can connect to an RDBMS using ```dplyr``` package. You can create a popup for entering your password to avoid having to hardcode it using the ```rstudioapi``` package.
+```r
+# Setup connection to Netezza Database
+my_db_connection <- dbConnect(odbc::odbc(),
+                 driver = "NetezzaSQL",
+                 database = "my_database",
+                 uid = "my_login",
+                 password = rstudioapi::askForPassword("Database password"), # creates popup that requests password
+                 server = "my_server",
+                 port = 5480)
+```
+If you just need to copy a table as is you can use the shortcut
+```r
+my_data <- as.data.frame(tbl(my_db_connection, sql('my_schema.my_table')))
+```
+If you want to write the SQL you can use the ```dplyr::sql``` command
+```r
+my_data <- as.data.frame(tbl(my_db_connection, dplyr::sql('SELECT * FROM my_schema.my_table where x = 1')))
+```
 
-my_data <- as.data.frame(tbl(nz, dplyr::sql('SELECT * FROM my_schema.my_data')))
 
-The awesome ```sqldf``` library allows you to conenct to certain RDBMS. 
+The ```sqldf``` library allows you to connect to certain RDBMS (PostgreSQL, SQLite, MySQL, h2, pgSQL). 
 Here is some pass-through SQL that creates (or replaces) two views in a PostgreSQL database
 ```r
 library(sqldf)
