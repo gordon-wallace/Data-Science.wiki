@@ -37,6 +37,7 @@ There is a great collection of [official RStudio Cheatsheets](https://www.rstudi
 |                  | [Chart - Boxplot](#chart---boxplot)                             | 
 |**Machine Learning**| [Create Training and Testing dataframes](#create-training-and-testing-dataframes) |
 |                    | [Decision Trees - CART](#decision-trees---cart)               |
+|                    | [Principal Components and Factor Analysis](principal-components-and-factor-analysis) |
 
 ## General	
 ### Installing Packages from CRAN	
@@ -259,8 +260,7 @@ all_data <- bind_rows("Data1" = my_data1, "Data2" = my_data2, .id = "Dataset")
 ```
 
 ### SQL to Manipulate Dataframes
-The awesome ```sqldf``` library allows you to use SQL with any datasource. 
-This allows you to manipulate an R Dataframe using SQL via a virtual SQLite database
+The ```sqldf``` library allows you to manipulate an R Dataframe using SQL via a virtual SQLite database
 ```r
 library(sqldf)
 my_data_new <- sqldf("
@@ -275,7 +275,10 @@ my_data_new <- sqldf("
 # NOTE: Installing Postgres library (RPostgreSQL) makes it the default db, so explicitly tell SQLDF to use the normal SQLite driver.
 ```
 ### SQL connection to Databases
-The awesome ```sqldf``` library allows you to use SQL with any datasource, including RDBMS. 
+
+my_data <- as.data.frame(tbl(nz, dplyr::sql('SELECT * FROM my_schema.my_data')))
+
+The awesome ```sqldf``` library allows you to conenct to certain RDBMS. 
 Here is some pass-through SQL that creates (or replaces) two views in a PostgreSQL database
 ```r
 library(sqldf)
@@ -606,3 +609,14 @@ To plot the Classification error by number of trees (overall and for each of the
 plot(model4$finalModel)
 ```
 ![Random Forest Model Error Plot](https://user-images.githubusercontent.com/29695706/28257801-bf06c25e-6b10-11e7-95c5-098857878551.png)
+
+### Principal Components and Factor Analysis
+A quick introduction is available on [Quick-R](https://www.statmethods.net/advstats/factor.html) using the [psych](https://cran.r-project.org/web/packages/psych/index.html) package.
+
+
+
+
+
+
+
+
