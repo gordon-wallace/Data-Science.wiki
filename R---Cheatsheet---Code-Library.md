@@ -3,7 +3,8 @@ There is a great collection of [official RStudio Cheatsheets](https://www.rstudi
 
 |Area              | Action                                                         | 
 |------------------| -------------------------------------------------------------- |
-|**General**       | [Installing Packages from CRAN](#installing-packages-from-cran)| 
+|**General**       | [Updating R and RStudio](#updating-r-and-rstudio)              |
+|                  | [Installing Packages from CRAN](#installing-packages-from-cran)| 
 |                  | [Using Packages / Libraries](#using-packages--libraries)       | 
 |                  | [Set Working Directory](#set-working-directory)                |
 |                  | [Clean up Working Environment](#clean-up-working-environment)  |
@@ -40,6 +41,15 @@ There is a great collection of [official RStudio Cheatsheets](https://www.rstudi
 |                    | [Principal Components and Factor Analysis](#principal-components-and-factor-analysis) |
 
 ## General	
+### Updating R and RStudio
+You can update R from within RStudio using the ```installr``` package
+```r
+install.packages("installr")
+require(installr)
+updateR() # checks for newer versions of R
+```
+To update RStudio, in the Help menu select 'Check for Updates'
+
 ### Installing Packages from CRAN	
 One of the features of R is that whatever you are wanting to do, it is likely someone has already written a package that makes it easier. These are hosted on [CRAN](https://cran.r-project.org/web/views/) and can be downloaded and installed by :
 ```r
