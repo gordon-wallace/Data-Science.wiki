@@ -272,7 +272,7 @@ all_data <- bind_rows("Data1" = my_data1, "Data2" = my_data2, .id = "Dataset")
 
 ### Combine columns from 2 Dataframes
 Basically like an SQL inner join, ie:
-```r
+```sql
 create table all_data as
 select
    a.*
