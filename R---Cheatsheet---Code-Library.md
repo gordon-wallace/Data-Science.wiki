@@ -25,6 +25,7 @@ There is a great collection of [official RStudio Cheatsheets](https://www.rstudi
 |                  | [Rank and Sort](#rank-and-sort)                                |
 |                  | [Turn Columns into Rows](#turn-columns-into-rows)              |
 |                  | [Combine rows from 2 Dataframes](#combine-rows-from-2-dataframes)|
+|                  | [Combine columns from 2 Dataframes](#combine-columns-from-2-dataframes)|
 |                  | [SQL to Manipulate Dataframes](#sql-to-manipulate-dataframes)  |
 |                  | [SQL connection to Databases](#sql-connection-to-databases)    |
 |                  | [Create Macro](#create-macro)                                  |
@@ -267,6 +268,22 @@ Columns are matched by name, and any missing columns with be filled with NA
 ```r
 library('dplyr')
 all_data <- bind_rows("Data1" = my_data1, "Data2" = my_data2, .id = "Dataset")
+```
+
+### Combine columns from 2 Dataframes
+Basically like an SQL inner join, ie:
+```r
+select
+   a.*
+  ,b.*
+from my_data1 a
+inner join my_data2 b
+  on a.id1 = b.id2
+```
+but where columns with the same name in both dataframes get suffixes
+```r
+library('dplyr')
+all_data <- inner_join(my_data1, my_data2, by = c("id1" = "id2"), copy = TRUE, suffix = c(".x", ".y"))
 ```
 
 ### SQL to Manipulate Dataframes
