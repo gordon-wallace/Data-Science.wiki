@@ -37,6 +37,7 @@ There is a great collection of [official RStudio Cheatsheets](https://www.rstudi
 |                  | [Chart - Histogram](#chart---histogram)                         |
 |                  | [Chart - Scatter Plot](#chart---scatter-plot)                   |
 |                  | [Chart - Boxplot](#chart---boxplot)                             | 
+|                  | [Map - Choropleth](#map---choropleth)                             | 
 |**Machine Learning**| [Create Training and Testing dataframes](#create-training-and-testing-dataframes) |
 |                    | [Decision Trees - CART](#decision-trees---cart)               |
 |                    | [Principal Components and Factor Analysis](#principal-components-and-factor-analysis) |
@@ -526,6 +527,66 @@ ggplot(train_data_plus, aes(x = Sex, y = Fare, fill = factor(Pclass))) +
   theme_few()
 ```
 ![Boxplot](https://user-images.githubusercontent.com/29695706/28254551-1aa8cf32-6af1-11e7-9548-6dedd0adcbff.png)
+
+
+### Map - Choropleth
+
+```r
+### read in Australian Census SA1 areas shapefile
+areas <- here("R", "boundaries", "SA1_2016_AUST.shp") %>%
+  st_read()
+
+### restrict to SA1s to region of interest
+areas_beaches <- areas[areas$SA4_NAME16 == "Sydney - Northern Beaches",]
+
+### get data that will be used to colour SA1 polygons by which sales rep services the area
+sales_rep <- read.table("sales_rep.csv", sep = ",", header = TRUE)
+sales_rep$SA1 <- factor(sales_rep$SA1)
+
+### inner join dataframes for map
+areas_beaches_map <- inner_join(areas_beaches, sales_rep, by = c("SA1_7DIG16" = "SA1"), copy = TRUE, suffix = c(".x", ".y"))
+
+### Colour palette - apply to sales rep names in alphabetical order: Ben, Carol, Elise, no rep, 
+factpal <- colorFactor(
+  palette = c('yellow', 'red', 'cyan', 'grey27'),
+  domain = areas_beaches_map$sales_rep_name
+)
+
+### Prepare the text for tooltips:
+mytext <- paste(
+  "<strong>", "SA1:              " ,"</strong>", areas_beaches_map$SA1_7DIG16        , "<br/>", 
+  "<strong>", "SA2:              " ,"</strong>", areas_beaches_map$SA2_NAME16        , "<br/>", 
+  "<strong>", "Sales Rep:        " ,"</strong>", areas_beaches_map$sales_rep_name    , "<br/>", 
+  "<strong>", "Sales:            " ,"</strong>", areas_beaches_map$sales_number      , "<br/><br/>",
+  sep="") %>%
+  lapply(htmltools::HTML)
+
+### Map over OpenStreetMaps
+leaflet(data = areas_beaches_map) %>%
+  addTiles() %>%                # use OpenStreetMaps tiles
+  addPolygons(fillColor = ~factpal(sales_rep_name),
+              color = "#444444",
+              weight = 1,
+              smoothFactor = 0.5,
+              opacity = 1.0,
+              fillOpacity = 0.3,
+              highlightOptions = highlightOptions(color = "white",
+                                                  weight = 2,
+                                                  fillOpacity = 0.2,
+                                                  bringToFront = TRUE),
+              label = mytext,
+              labelOptions = labelOptions( 
+                                          style = list("font-weight" = "normal", padding = "3px 8px"), 
+                                          textsize = "13px", 
+                                          direction = "auto"
+                                          )
+              ) %>%
+  addLegend(pal = factpal,
+            values = ~sales_rep_name,
+            opacity = 0.7,
+            title = NULL,
+            position = "bottomright")
+```
 
 ## Machine Learning
 ### Create Training and Testing dataframes
