@@ -15,10 +15,9 @@ Rows can be skipped with ```skiprows = ```
 More info about importing specific ranges etc available at [pandas](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.read_excel.html)
 
 ### Import CSV	
-Read in the CSV as a DataFrame
 ```python
 import pandas as pd
-csv_data = pd.read_csv("C:/Users/.../csv_data.csv") # commas are default delimiter for read_csv, so you don't need to specify
+csv_data = pd.read_csv("C:/Users/.../csv_data.csv")  # commas are default delimiter for read_csv, so you don't need to specify
 ```
 
 ### Import Delimited	
@@ -44,3 +43,9 @@ excel_data = pd.read_excel('C:/Users/.../File.xlsx', sheetname='Sheet1')
 
 ## Data Export
 ### Export CSV
+Use ```index = False``` to prevent export of row index (which exports as a column)
+
+Use ```header = False``` to prevent export of column index (which exports as the first row)
+```python
+import pandas as pd
+my_dataframe.to_csv('C:/Users/.../data_export.csv', index = False, header=False )
