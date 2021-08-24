@@ -33,6 +33,7 @@ Multiple delimiters in regular expression [] ```sep='[:,|_]'```
 Custom delimiter ```sep='__'```
 
 ```python
+import pandas as pd
 csv_data = pd.read_csv("C:/Users/.../csv_data.csv", sep='__'  , engine='python')
 ```
 
@@ -57,6 +58,7 @@ my_dataframe.to_csv('C:/Users/.../data_export.csv', index = False, header=False 
 ### Export delimited
 Delimiter can be defined using ```sep = ''```, in this case pipe
 ```python
+import pandas as pd
 my_dataframe.to_csv('C:/Users/.../data_txt_export.txt', sep ='|', index = False )
 ```
 
@@ -65,5 +67,6 @@ my_dataframe.to_csv('C:/Users/.../data_txt_export.txt', sep ='|', index = False 
 Use ```index = False``` to prevent export of row index (which exports as a column)
 
 ```python
+import pandas as pd
 my_dataframe.to_excel('C:/Users/.../data_excel_export.xlsx', index = False )
 ```
