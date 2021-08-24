@@ -66,7 +66,9 @@ my_dataframe.to_csv('C:/Users/.../data_txt_export.txt', sep ='|', index = False 
 ### Export Excel
 Use ```index = False``` to prevent export of row index (which exports as a column)
 
+Some other funky things like ```freeze_panes=(1,1)``` or restrict variables exported with ```columns=["Var1", "Var2"]```
+
 ```python
 import pandas as pd
-my_dataframe.to_excel('C:/Users/.../data_excel_export.xlsx', index = False )
+my_dataframe.to_excel('C:/Users/.../data_excel_export.xlsx', sheet_name="My Sheet", index = False, columns=["Var1", "Var2"] )
 ```
