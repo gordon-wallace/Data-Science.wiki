@@ -5,7 +5,10 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |**Data Import**   | [Import CSV](#import-csv)                                      |
 |                  | [Import Delimited](#import-delimited)                          |
 |                  | [Import Excel](#import-excel)                                  | 
-|**Data Export**   | [Export CSV](#export-csv)                                      |
+|**Data Export**   | [Export CSV](#export-csv)                                      | 
+|                  | [Export delimited](#export-delimited)                          |
+|                  | [Export Excel](#export-excel)                                  | 
+
 
 ## Data Import	
 This is generally done using pandas, which imports to a DataFrame. The following options are commonly used:
@@ -49,3 +52,18 @@ Use ```header = False``` to prevent export of column index (which exports as the
 ```python
 import pandas as pd
 my_dataframe.to_csv('C:/Users/.../data_export.csv', index = False, header=False )
+```
+
+### Export delimited
+Delimiter can be defined using ```sep = ''```, in this case pipe
+```python
+my_dataframe.to_csv('C:/Users/.../data_txt_export.txt', sep ='|', index = False )
+```
+
+
+### Export Excel
+Use ```index = False``` to prevent export of row index (which exports as a column)
+
+```python
+my_dataframe.to_excel('C:/Users/.../data_excel_export.xlsx', index = False )
+```
