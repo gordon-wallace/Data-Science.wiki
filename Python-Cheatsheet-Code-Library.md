@@ -8,6 +8,8 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |**Data Export**   | [Export CSV](#export-csv)                                      | 
 |                  | [Export delimited](#export-delimited)                          |
 |                  | [Export Excel](#export-excel)                                  | 
+|**Data Wrangling**| [Describing Dataframe and Variables](#describing-dataframe-and-variables)|
+|                  | [Select rows and columns](#select-rows-and-columns)            |
 
 
 ## Data Import	
@@ -20,7 +22,7 @@ More info about importing specific ranges etc available at [pandas](https://pand
 ### Import CSV	
 ```python
 import pandas as pd
-csv_data = pd.read_csv("C:/Users/.../csv_data.csv")  # commas are default delimiter for read_csv, so you don't need to specify
+my_dataframe = pd.read_csv("C:/Users/.../csv_data.csv")  # commas are default delimiter for read_csv, so you don't need to specify
 ```
 
 ### Import Delimited	
@@ -34,14 +36,14 @@ Custom delimiter ```sep='__'```
 
 ```python
 import pandas as pd
-csv_data = pd.read_csv("C:/Users/.../csv_data.csv", sep='__'  , engine='python')
+my_dataframe = pd.read_csv("C:/Users/.../csv_data.csv", sep='__'  , engine='python')
 ```
 
 ### Import Excel	
 
 ```python
 import pandas as pd
-excel_data = pd.read_excel('C:/Users/.../File.xlsx', sheetname='Sheet1')
+my_dataframe = pd.read_excel('C:/Users/.../File.xlsx', sheetname='Sheet1')
 ```
 
 
@@ -72,3 +74,43 @@ Some other funky things like ```freeze_panes=(1,1)``` or restrict variables expo
 import pandas as pd
 my_dataframe.to_excel('C:/Users/.../data_excel_export.xlsx', sheet_name="My Sheet", index = False, columns=["Var1", "Var2"] )
 ```
+
+## Data Wrangling	
+### Describing Dataframe and Variables	
+Print first 5 rows of data as text in console. Use ```.head(-5)``` to see first and last 5 rows 
+```python
+my_dataframe.head(5) 
+```
+Lists all Variables, their type, non-null count & index position
+```python
+my_dataframe.info()
+```
+
+Summary Statistics of Numeric Variables. Adding ```include='all'``` gives summaries for character variables too. 
+```python
+my_dataframe.describe(include='all')
+```
+
+### Select rows and columns	
+These two are equivalent, with rows selection criteria first, then columns to display - all returned if nothing specified
+```python
+my_dataframe[(my_dataframe['var1'] > 0.5) & (my_dataframe['var2'] == 1)][["var3","var1","var2"]]
+my_dataframe.loc[(my_dataframe['var1'] > 0.5) & (my_dataframe['var2'] == 1),["var3","var1","var2"]]
+```
+
+These approaches can also include other functions like ```str.contains``` here selecting rows where var4 contains the phrase 'shadow' (case insensitive)
+```python
+my_dataframe[my_dataframe.var4.str.contains('shadow', case=False)]
+```
+
+
+
+
+
+
+
+
+
+
+
+
