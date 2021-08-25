@@ -10,6 +10,9 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [Export Excel](#export-excel)                                  | 
 |**Data Wrangling**| [Describing Dataframe and Variables](#describing-dataframe-and-variables)|
 |                  | [Select rows and columns](#select-rows-and-columns)            |
+|                  | [Rename columns](#rename-columns)                              |
+|                  | [Change Variable Type](#change-variable-type)                  |
+|                  | [Drop Variable](#drop-variable)                                |
 
 
 ## Data Import	
@@ -103,14 +106,34 @@ These approaches can also include other functions like ```str.contains``` here s
 my_dataframe[my_dataframe.var4.str.contains('shadow', case=False)]
 ```
 
+### Rename columns
+** Note: take care when changing a dataframe that is a copy of another dataframe, as the 'copy' is normally just an alias pointing to the same underlying object. This means changing the copy can also change the original. ie if ```df2 = df1``` then renaming a column in ```df2``` can also rename the same column in ```df1``` unless you are careful to create a new underlying object.
+Use ```inplace=True``` to overwrite existing variable names for ```df1``` and ```df2``` rather than create a new dataframe with the new names
 
+```python
+my_dataframe.rename(columns={'Var1' : 'New_Var1', 'Var2' : 'New_Var2', 'Var3' : 'New_Var3'}, inplace=True) # this will change all dataframes pointing to the same underlying object
+my_dataframe = my_dataframe.rename(columns={'Var1' : 'New_Var1', 'Var2' : 'New_Var2', 'Var3' : 'New_Var3'}) # this will only change my_dataframe (inplace=False is default)
 
+my_dataframe.columns = ['New_Var1', 'New_Var2', 'New_Var3'] # must include all variables for this method
 
+```
 
+### Change Variable Type
 
+```python
+my_dataframe["Var1"] = my_dataframe["Var1"].astype(str)  # single variable
+my_dataframe = my_dataframe.astype({'Var1': str, 'Var2': int})  # multiple variables
+```
 
+The following tries to automatically convert to more dataframe appropriate types (objects to str etc.) and make more null friendly
+```python
+my_dataframe = my_dataframe.convert_dtypes() 
+my_dataframe = my_dataframe.infer_objects() 
+```
 
-
-
-
-
+### Drop Variable	
+The following code drops the variables ```Var1``` and ```Var2```
+```python
+my_dataframe = my_dataframe.drop(columns=['Var1', 'Var2']) # changes made to my_dataframe only
+my_dataframe.drop(columns=['Var1', 'Var2'], inplace=True)  # changes made to all dataframes pointing to underlying object, ie if my_dataframe is a copy of another df 
+```
