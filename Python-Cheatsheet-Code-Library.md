@@ -13,6 +13,7 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [Rename columns](#rename-columns)                              |
 |                  | [Change Variable Type](#change-variable-type)                  |
 |                  | [Drop Variable](#drop-variable)                                |
+|                  | [Recode Variable](#recode-variable)                            | 
 
 
 ## Data Import	
@@ -137,3 +138,18 @@ The following code drops the variables ```Var1``` and ```Var2```
 my_dataframe = my_dataframe.drop(columns=['Var1', 'Var2']) # changes made to my_dataframe only
 my_dataframe.drop(columns=['Var1', 'Var2'], inplace=True)  # changes made to all dataframes pointing to underlying object, ie if my_dataframe is a copy of another df 
 ```
+
+### Recode variable
+This is the equivalent of ```case when``` in SQL, except you need to do it in 2 steps.
+```python
+# define the function
+def my_function(x):  
+  if x['type1'] == 'fire' and x['against_dark'] == x['against_dragon']: return 10
+  elif x['type1'] != 'normal' and (x['type2'] == 'poison' or x['type2'] == 'flying'): return 5
+  else: return 0
+
+# call the function on your dataframe
+my_dataframe['points'] = my_dataframe.apply(my_function, axis=1) 
+```
+
+You can also do with a lambda function (a one-shot function that doesn't get named and kept for use later)
