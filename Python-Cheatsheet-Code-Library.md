@@ -14,6 +14,7 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [Change Variable Type](#change-variable-type)                  |
 |                  | [Drop Variable](#drop-variable)                                |
 |                  | [Recode Variable](#recode-variable)                            | 
+|                  | [Rank and Sort](#rank-and-sort)                                |
 
 
 ## Data Import	
@@ -153,3 +154,19 @@ my_dataframe['points'] = my_dataframe.apply(my_function, axis=1)
 ```
 
 You can also do with a lambda function (a one-shot function that doesn't get named and kept for use later)
+
+### Rank and Sort
+Create Rank variable ```Var3_rank``` based on ```Var3``` across whole dataframe
+```python
+my_dataframe['kg_rank'] = my_dataframe['weight_kg'].rank(method='dense')
+```
+
+Create Rank variable ```Var3_rank``` based on ```Var3``` within each category of ```Var1``` and ```Var2```
+```python
+my_dataframe['Var3_rank'] = my_dataframe.groupby(['Var1','Var2'])['Var3'].rank(method='dense')
+```
+
+Sort dataframe by ```Var1, Var2, Var3```
+```python
+my_dataframe = my_dataframe.sort_values(by = ['Var1','Var2','Var3'], ascending = [True, True, True], na_position = 'first')
+```
