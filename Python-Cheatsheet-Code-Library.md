@@ -15,6 +15,7 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [Drop Variable](#drop-variable)                                |
 |                  | [Recode Variable](#recode-variable)                            | 
 |                  | [Rank and Sort](#rank-and-sort)                                |
+|                  | [Counter variable](#counter-variable)                          |
 
 
 ## Data Import	
@@ -158,7 +159,7 @@ You can also do with a lambda function (a one-shot function that doesn't get nam
 ### Rank and Sort
 Create Rank variable ```Var3_rank``` based on ```Var3``` across whole dataframe
 ```python
-my_dataframe['kg_rank'] = my_dataframe['weight_kg'].rank(method='dense')
+my_dataframe['Var3_rank'] = my_dataframe['Var3'].rank(method='dense')
 ```
 
 Create Rank variable ```Var3_rank``` based on ```Var3``` within each category of ```Var1``` and ```Var2```
@@ -169,4 +170,18 @@ my_dataframe['Var3_rank'] = my_dataframe.groupby(['Var1','Var2'])['Var3'].rank(m
 Sort dataframe by ```Var1, Var2, Var3```
 ```python
 my_dataframe = my_dataframe.sort_values(by = ['Var1','Var2','Var3'], ascending = [True, True, True], na_position = 'first')
+```
+
+### Counter variable
+Create counter variable ```counter_var``` within each category of ```Var1``` by ascending ```Var2``` and descending ```Var3```
+This is basically like the following in SQL
+```SQL 
+rank() over (partition by Var1 order by Var2 asc, Var3 desc) as counter_var
+```
+
+Here the ```\``` is just used to split over rows to make the code more readable
+```python
+my_dataframe['counter_var'] = my_dataframe.sort_values(['Var2','Var3'], ascending=[True,False]) \
+             .groupby(['Var1']) \
+             .cumcount() + 1
 ```
