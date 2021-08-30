@@ -174,7 +174,7 @@ my_dataframe = my_dataframe.sort_values(by = ['Var1','Var2','Var3'], ascending =
 
 ### Counter variable
 Create counter variable ```counter_var``` within each category of ```Var1``` by ascending ```Var2``` and descending ```Var3```
-This is basically like the following in SQL
+You can also do this in SQL using the ```sqldf``` library
 ```SQL 
 rank() over (partition by Var1 order by Var2 asc, Var3 desc) as counter_var
 ```
@@ -184,4 +184,41 @@ Here the ```\``` is just used to split over rows to make the code more readable
 my_dataframe['counter_var'] = my_dataframe.sort_values(['Var2','Var3'], ascending=[True,False]) \
              .groupby(['Var1']) \
              .cumcount() + 1
+```
+
+### SQL to manipulate dataframes
+The awesome ```sqldf``` package creates a temporary SQLite database in memory and lets you use SQL commands to manipulate your dataframes, including all the SQL favourites - joins, case when, aggregation functions (sum, avg, count etc), [windows functions](https://www.sqltutorial.org/sql-window-functions/) (rank over partition by etc)
+
+```python
+df = sqldf.run(
+"""
+SELECT 
+   Var1
+  ,Var2
+  ,count(*) as num_rows
+  ,avg(Var3) as Var3_avg
+FROM my_dataframe
+WHERE Var1 = 'xyz'
+group by 1,2
+having Var3_avg > 100
+;
+"""
+)
+```
+
+Create counter variable ```counter_var``` within each category of ```Var1``` by ascending ```Var2``` and descending ```Var3```
+```python
+import sqldf
+
+df = sqldf.run(
+"""
+SELECT 
+   Var1
+  ,Var2
+  ,Var3
+  ,row_number() over (partition by Var1 order by Var2, Var3 desc) as counter_var
+FROM my_dataframe
+;
+"""
+)
 ```
