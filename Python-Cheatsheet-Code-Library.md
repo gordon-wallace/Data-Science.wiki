@@ -16,6 +16,7 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [Recode Variable](#recode-variable)                            | 
 |                  | [Rank and Sort](#rank-and-sort)                                |
 |                  | [Counter variable](#counter-variable)                          |
+|                  | [SQL to manipulate dataframes](#sql-to-manipulate-dataframes)  |
 
 
 ## Data Import	
@@ -187,9 +188,11 @@ my_dataframe['counter_var'] = my_dataframe.sort_values(['Var2','Var3'], ascendin
 ```
 
 ### SQL to manipulate dataframes
-The awesome ```sqldf``` package creates a temporary SQLite database in memory and lets you use SQL commands to manipulate your dataframes, including all the SQL favourites - joins, case when, aggregation functions (sum, avg, count etc), [windows functions](https://www.sqltutorial.org/sql-window-functions/) (rank over partition by etc)
+The awesome [pandasql](https://www.kdnuggets.com/2017/02/python-speak-sql-pandasql.html) package is basically the same as ```sqldf``` in R. It creates a temporary SQLite database in memory and lets you use SQL commands to manipulate your dataframes, including all the SQL favourites - joins, case when, aggregation functions (sum, avg, count etc), [windows functions](https://www.sqltutorial.org/sql-window-functions/) (rank over partition by etc)
 
 ```python
+from pandasql import sqldf
+
 df = sqldf.run(
 """
 SELECT 
@@ -208,7 +211,7 @@ having Var3_avg > 100
 
 Create counter variable ```counter_var``` within each category of ```Var1``` by ascending ```Var2``` and descending ```Var3```
 ```python
-import sqldf
+from pandasql import sqldf
 
 df = sqldf.run(
 """
