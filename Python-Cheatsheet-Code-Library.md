@@ -187,6 +187,8 @@ my_dataframe['counter_var'] = my_dataframe.sort_values(['Var2','Var3'], ascendin
              .cumcount() + 1
 ```
 
+Other examples of how to do this in various situations [here](https://www.datasciencemadesimple.com/generate-row-number-in-pandas-python-2/#:~:text=Generate%20row%20number%20in%20pandas%20python%20In%20order,in%20pandas%20can%20also%20generated%20in%20similar%20manner.)
+
 ### SQL to manipulate dataframes
 The awesome [pandasql](https://www.kdnuggets.com/2017/02/python-speak-sql-pandasql.html) package is basically the same as ```sqldf``` in R. It creates a temporary SQLite database in memory and lets you use SQL commands to manipulate your dataframes, including all the SQL favourites - joins, subqueries, case when, aggregation functions (sum, avg, count etc), [windows functions](https://www.sqltutorial.org/sql-window-functions/) (rank over partition by etc)
 
