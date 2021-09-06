@@ -177,7 +177,7 @@ my_dataframe = my_dataframe.sort_values(by = ['Var1','Var2','Var3'], ascending =
 Create counter variable ```counter_var``` within each category of ```Var1``` by ascending ```Var2``` and descending ```Var3```
 You can also do this in SQL using the ```sqldf``` library
 ```SQL 
-rank() over (partition by Var1 order by Var2 asc, Var3 desc) as counter_var
+row_number() over (partition by Var1 order by Var2 asc, Var3 desc) as counter_var
 ```
 
 Here the ```\``` is just used to split over rows to make the code more readable
