@@ -18,6 +18,13 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [Rank and Sort](#rank-and-sort)                                |
 |                  | [Counter variable](#counter-variable)                          |
 |                  | [SQL to manipulate dataframes](#sql-to-manipulate-dataframes)  |
+|**Data Visualization**| [Table - Crosstab - Two Variables](#table---crosstab---two-variables)    |
+|                  | [Table - Crosstab - Multiple Variables](#table---crosstab---multiple-variables) |
+|                  | [Chart - Bar Chart - Stacked](#chart---bar-chart---stacked)  |
+|                  | [Chart - Bar Chart - Grouped](#chart---bar-chart---grouped)            |
+|                  | [Chart - Histogram](#chart---histogram)                         |
+|                  | [Chart - Scatter Plot](#chart---scatter-plot)                   |
+|                  | [Chart - Boxplot](#chart---boxplot)                             | 
 
 
 ## Data Import	
@@ -314,3 +321,51 @@ FROM my_dataframe
 """
 )
 ```
+
+## Data Visualization
+### Table - Crosstab - Two Variables
+
+This produces a simple X vs Y text table of means in the Console
+```python
+import pandas as pd
+pd.crosstab(my_dataframe.Sex, my_dataframe.Pclass, values=my_dataframe.Survived, aggfunc='mean')
+
+Pclass         1         2         3
+Sex                                 
+female  0.968085  0.921053  0.500000
+male    0.368852  0.157407  0.135447
+```
+
+### Table - Crosstab - Multiple Variables
+You can use a list to create X vs Y vs Z text table of means in the Console
+
+```python
+import pandas as pd
+pd.crosstab([train_raw.Sex, train_raw.Embarked], train_raw.Pclass, values=train_raw.Survived, aggfunc='mean')
+
+Pclass                  1         2         3
+Sex    Embarked                              
+female C         0.976744  1.000000  0.652174
+       Q         1.000000  1.000000  0.727273
+       S         0.958333  0.910448  0.375000
+male   C         0.404762  0.200000  0.232558
+       Q         0.000000  0.000000  0.076923
+       S         0.354430  0.154639  0.128302
+```
+
+### Chart - Bar Chart - Stacked
+The grand daddy of charts in python is ```matplotlib``` but this is often unwieldy, so luckily there are more user friendly packages like ```seaborn``` and ```dexplot```, the latter being my fave as it is easy and beautiful (www.dexplo.org/dexplot/)
+
+To create a simple 100% stacked
+```python
+import dexplot as dxp
+dxp.count(
+           data=train_raw
+          ,val='Sex'   # X-axis
+          ,split='Survived'
+          ,normalize='Sex'  # 100% stacked by including both col & val variables
+          ,stacked=True
+          ,title='Survival proportion by Sex'
+          )
+```
+
