@@ -5,6 +5,7 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |**Data Import**   | [Import CSV](#import-csv)                                      |
 |                  | [Import Delimited](#import-delimited)                          |
 |                  | [Import Excel](#import-excel)                                  | 
+|                  | [Import JSON](#import-json)                                    |
 |**Data Export**   | [Export CSV](#export-csv)                                      | 
 |                  | [Export delimited](#export-delimited)                          |
 |                  | [Export Excel](#export-excel)                                  | 
@@ -51,6 +52,92 @@ my_dataframe = pd.read_csv("C:/Users/.../csv_data.csv", sep='__'  , engine='pyth
 ```python
 import pandas as pd
 my_dataframe = pd.read_excel('C:/Users/.../File.xlsx', sheetname='Sheet1')
+```
+
+### Import JSON
+
+```python
+import pandas as pd
+my_dataframe = pd.read_json('C:/Users/.../File.json', orient='records')
+```
+
+To unnest / flatten JSON files in this format:
+```
+[
+  {"id": -1, "label": "Not set", "description": "Blah 1"}
+, {"id":  0, "label": "Not connected", "description": "Blah 2"}
+, {"id":  1, "label": "Grid connect", "description": "Blah 3"}
+]
+```
+You can use pandas ```json_normalize```
+
+```python
+my_dataframe = pd.json_normalize(json_file)
+```
+
+for a more complicated nesting, like:
+```
+{
+ "id": "ID001"
+ , "comms": {
+             "type": "cellular"
+            , "lastHeardAt": 1630726450
+            , "signalQualityDbm": -83
+            , "simId": "666"
+            , "apn": "optus.m2m"
+            , "imsi": "666"
+            , "networkId": "Optus Mobile"
+            }
+ , "model": "Model1"
+ , "phases": {
+                "count": 1
+              , "grouping": [
+                             {"included": ["ID001_C1"]}
+                           , {"included": ["ID001_C2"]}
+                           , {"included": ["ID001_C3"]}
+                           , {"included": ["ID001_C4"]}
+                           , {"included": ["ID001_C5"]}
+                           , {"included": ["ID001_C6"]}
+                            ]
+              }
+ , "channels": [
+                {"id": "ID001_C1", "label": "Channel 1", "categoryId": 1, "categoryLabel": "Open channel", "ctRating": 60}
+              , {"id": "ID001_C2", "label": "Channel 2", "categoryId": 2, "categoryLabel": "Open channel", "ctRating": 60}
+              , {"id": "ID001_C3", "label": "Channel 3", "categoryId": 3, "categoryLabel": "Open channel", "ctRating": 60}
+              , {"id": "ID001_C4", "label": "Channel 4", "categoryId": 2, "categoryLabel": "Clsd channel", "ctRating": 60}
+              , {"id": "ID001_C5", "label": "Channel 5", "categoryId": 2, "categoryLabel": "Clsd channel", "ctRating": 60}
+              , {"id": "ID001_C6", "label": "Channel 6", "categoryId": 5, "categoryLabel": "Clsd channel", "ctRating": 60}
+              ]
+ , "latestStatus": 1630655447
+ , "firmwareVersion": "42.7.7"
+ , "ReportingInterval": 30
+ , "label": "Test Device 1"
+ , "timezone": "Australia/Sydney"
+ }
+```
+You can use the extra parameters available in ```json_normalize``` to flatten components in the way you need
+```python
+my_dataframe = pd.json_normalize(json_file
+                                ,record_path =['channels']   # use this to unnest lists, ie []
+                                , meta=[                     # use this to keep columns
+                                         'model'
+                                        , "id"
+                                        , "latestStatus"
+                                        , "firmwareVersion"
+                                        , "ReportingInterval"
+                                        , "label"
+                                        , "timezone"
+                                        ,['comms', 'type']   # use this to extract columns within a dictionary, ie {}
+                                        ,['comms' , "lastHeardAt"]
+                                        ,['comms' , "signalQualityDbm"]
+                                        ,['comms' , "simId"]
+                                        ,['comms' , "apn"]
+                                        ,['comms' , "imsi"]
+                                        ,['comms' , "networkId"]                                                                                  
+                                       ]
+                                ,record_prefix='ch_'         # column name prefix for columns unnested in record_path=[]
+                                ,sep='_'                     # chars to separate column name derived from concatenation of different levels of meta list
+                                )
 ```
 
 
