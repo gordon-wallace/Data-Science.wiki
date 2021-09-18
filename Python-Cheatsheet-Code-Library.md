@@ -21,7 +21,6 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |**Data Visualization**| [Table - Crosstab - Two Variables](#table---crosstab---two-variables)    |
 |                  | [Table - Crosstab - Multiple Variables](#table---crosstab---multiple-variables) |
 |                  | [Chart - Bar Chart - Stacked](#chart---bar-chart---stacked)  |
-|                  | [Chart - Bar Chart - Grouped](#chart---bar-chart---grouped)            |
 |                  | [Chart - Histogram](#chart---histogram)                         |
 |                  | [Chart - Scatter Plot](#chart---scatter-plot)                   |
 |                  | [Chart - Boxplot](#chart---boxplot)                             | 
@@ -368,4 +367,53 @@ dxp.count(
           ,title='Survival proportion by Sex'
           )
 ```
+![image](https://user-images.githubusercontent.com/29695706/133887398-f3af673a-81f9-4ec0-83e1-4025cf64c219.png)
 
+This can very easily be changed to be across mutiple variables
+```python
+dxp.count(
+           data=train_raw
+          ,val='Pclass'   # X-axis
+          ,split='Survived'
+          ,col='Sex'
+          ,normalize=['Pclass','Sex']  # 100% stacked by including both col & val variables
+          ,stacked=True
+          ,title='Survival proportion by Sex & Pclass'
+          )
+```
+![image](https://user-images.githubusercontent.com/29695706/133887463-ed497482-d011-4087-93e2-3215abecfd57.png)
+
+...or even in a grid
+
+```python
+dxp.count(
+           data=train_raw
+          ,val='Pclass'   # X-axis
+          ,split='Survived'
+          ,row='Embarked'
+          ,col='Sex'
+          ,normalize=['Pclass','Sex','Embarked']  # 100% stacked by including both col & val variables
+          ,stacked=True
+          ,title='Survival proportion by Sex, Pclass & Embarked'
+          )
+```
+![image](https://user-images.githubusercontent.com/29695706/133887774-8cc16798-df11-458a-a7e7-690cddd8af44.png)
+
+### Chart - Histogram
+Again ```dexplot``` makes things super easy here.
+```python
+import dexplot as dxp
+dxp.hist(val='Age', data=train_raw, row='Sex', split='Survived', bins=15)
+```
+![image](https://user-images.githubusercontent.com/29695706/133888522-27d0bdbd-99b8-4939-84ef-6ad9813c0446.png)
+
+For a smoothed KDE plot use the following (oops about negative age...)
+```python
+dxp.kde(
+          x='Age'
+        , data=train_raw[train_raw.Age.notnull()]  # remove nulls as kde doesn't like missing values
+        , row='Sex'
+        , split='Survived'
+        )
+```
+![image](https://user-images.githubusercontent.com/29695706/133888556-cf27d299-193e-4b98-a5dd-3a388285ea6e.png)
