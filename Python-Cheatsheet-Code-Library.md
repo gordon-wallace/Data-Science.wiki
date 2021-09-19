@@ -324,7 +324,7 @@ FROM my_dataframe
 
 ## Data Visualization
 
-The grand daddy of charts in python is ```matplotlib``` but this is often unwieldy, so luckily there are more user friendly packages like ```seaborn``` and ```dexplot```, the latter being my fave as it is easy and beautiful (www.dexplo.org/dexplot/)
+The grand daddy of charts in python is ```matplotlib``` but this is often unwieldy, so luckily there are more user friendly packages like ```seaborn``` and ```dexplot```, the latter being my fave as it is easy and beautiful (www.dexplo.org/dexplot/). You can create some pretty great interactive visualizations with ```altair``` (https://altair-viz.github.io/index.html) but the syntax is not that intuitive - for special occasions.
 
 ### Table - Crosstab - Two Variables
 
