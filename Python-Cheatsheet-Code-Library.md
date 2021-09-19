@@ -20,10 +20,11 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [SQL to manipulate dataframes](#sql-to-manipulate-dataframes)  |
 |**Data Visualization**| [Table - Crosstab - Two Variables](#table---crosstab---two-variables)    |
 |                  | [Table - Crosstab - Multiple Variables](#table---crosstab---multiple-variables) |
-|                  | [Chart - Bar Chart - Stacked](#chart---bar-chart---stacked)  |
+|                  | [Chart - Bar Chart - Stacked](#chart---bar-chart---stacked)     |
 |                  | [Chart - Histogram](#chart---histogram)                         |
 |                  | [Chart - Scatter Plot](#chart---scatter-plot)                   |
-|                  | [Chart - Boxplot & Violin plot](#chart---boxplot-and-violin-plot)             | 
+|                  | [Chart - Boxplot & Violin plot](#chart---boxplot-and-violin-plot) | 
+|                  | [Chart - Correlation Heatmap](#chart---correlation-heatmap)     | 
 
 
 ## Data Import	
@@ -445,3 +446,20 @@ dxp.violin(
            )
 ```
 ![image](https://user-images.githubusercontent.com/29695706/133924813-4bda3807-c8b6-4c30-900e-b9d8551b4de2.png)
+
+### Chart - Correlation Heatmap
+```seaborn``` also has some great chart options, including this useful correlation heatmap for continuous variables
+
+```python
+import seaborn as sns
+sns.set(rc={"figure.dpi":150, 'savefig.dpi':150}) # use to set resolution of chart created
+sns.heatmap(
+            data=train_raw.corr()
+           ,annot=True
+           ,cmap='RdYlGn'  # colour scheme
+           ,linewidths=0.2
+           ,fmt='.2f'  # set decimal points
+           )
+```
+
+![image](https://user-images.githubusercontent.com/29695706/133925256-3e7b198f-6cde-4bc4-b13d-f194bc45526f.png)
