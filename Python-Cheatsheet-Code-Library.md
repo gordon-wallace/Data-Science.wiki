@@ -23,7 +23,7 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [Chart - Bar Chart - Stacked](#chart---bar-chart---stacked)  |
 |                  | [Chart - Histogram](#chart---histogram)                         |
 |                  | [Chart - Scatter Plot](#chart---scatter-plot)                   |
-|                  | [Chart - Boxplot](#chart---boxplot)                             | 
+|                  | [Chart - Boxplot & Violin plot](#chart---boxplot-and-violin-plot)             | 
 
 
 ## Data Import	
@@ -322,6 +322,9 @@ FROM my_dataframe
 ```
 
 ## Data Visualization
+
+The grand daddy of charts in python is ```matplotlib``` but this is often unwieldy, so luckily there are more user friendly packages like ```seaborn``` and ```dexplot```, the latter being my fave as it is easy and beautiful (www.dexplo.org/dexplot/)
+
 ### Table - Crosstab - Two Variables
 
 This produces a simple X vs Y text table of means in the Console
@@ -353,7 +356,6 @@ male   C         0.404762  0.200000  0.232558
 ```
 
 ### Chart - Bar Chart - Stacked
-The grand daddy of charts in python is ```matplotlib``` but this is often unwieldy, so luckily there are more user friendly packages like ```seaborn``` and ```dexplot```, the latter being my fave as it is easy and beautiful (www.dexplo.org/dexplot/)
 
 To create a simple 100% stacked
 ```python
@@ -369,7 +371,7 @@ dxp.count(
 ```
 ![image](https://user-images.githubusercontent.com/29695706/133887398-f3af673a-81f9-4ec0-83e1-4025cf64c219.png)
 
-This can very easily be changed to be across mutiple variables
+This can very easily be changed to be across multiple variables
 ```python
 dxp.count(
            data=train_raw
@@ -417,3 +419,29 @@ dxp.kde(
         )
 ```
 ![image](https://user-images.githubusercontent.com/29695706/133888556-cf27d299-193e-4b98-a5dd-3a388285ea6e.png)
+
+### Chart - Scatter plot
+```python
+import dexplot as dxp
+dxp.scatter(x='Age', y='Fare', data=train_raw, split='Survived', row='Sex')
+```
+![image](https://user-images.githubusercontent.com/29695706/133924422-15816368-58a6-49b7-91e8-7cea06cb02e1.png)
+
+### Chart - Boxplot and Violin plot
+Boxplot
+```python
+dxp.box(
+         x='Age', y='Pclass', split='Survived'
+        ,data=train_raw[train_raw.Age.notnull()]  # remove nulls as kde doesn't like missing values
+        )
+```
+![image](https://user-images.githubusercontent.com/29695706/133924734-0f3ffdd8-dd6e-4fdf-88e3-04dae3142847.png)
+
+Violin plot
+```python
+dxp.violin(
+            x='Age', y='Pclass', split='Survived'
+           ,data=train_raw[train_raw.Age.notnull()]  # remove nulls as kde doesn't like missing values
+           )
+```
+![image](https://user-images.githubusercontent.com/29695706/133924813-4bda3807-c8b6-4c30-900e-b9d8551b4de2.png)
