@@ -17,6 +17,7 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [Recode Variable](#recode-variable)                            | 
 |                  | [Rank and Sort](#rank-and-sort)                                |
 |                  | [Counter variable](#counter-variable)                          |
+|                  | [String functions](#string-functions)                          |
 |                  | [SQL to manipulate dataframes](#sql-to-manipulate-dataframes)  |
 |**Data Visualization**| [Table - Crosstab - Two Variables](#table---crosstab---two-variables)    |
 |                  | [Table - Crosstab - Multiple Variables](#table---crosstab---multiple-variables) |
@@ -24,6 +25,7 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [Chart - Bar Chart - Stacked](#chart---bar-chart---stacked)     |
 |                  | [Chart - Histogram](#chart---histogram)                         |
 |                  | [Chart - Scatter Plot](#chart---scatter-plot)                   |
+|                  | [Chart - Pairplot](#chart---pairplot)                           |
 |                  | [Chart - Boxplot & Violin plot](#chart---boxplot-and-violin-plot) | 
 |                  | [Chart - Correlation Heatmap](#chart---correlation-heatmap)     | 
 
@@ -284,45 +286,6 @@ my_dataframe['counter_var'] = my_dataframe.sort_values(['Var2','Var3'], ascendin
 
 Other examples of how to do this in various situations [here](https://www.datasciencemadesimple.com/generate-row-number-in-pandas-python-2/#:~:text=Generate%20row%20number%20in%20pandas%20python%20In%20order,in%20pandas%20can%20also%20generated%20in%20similar%20manner.)
 
-### SQL to manipulate dataframes
-The awesome [pandasql](https://www.kdnuggets.com/2017/02/python-speak-sql-pandasql.html) package is basically the same as ```sqldf``` in R. It creates a temporary SQLite database in memory and lets you use SQL commands to manipulate your dataframes, including all the SQL favourites - joins, subqueries, case when, aggregation functions (sum, avg, count etc), [windows functions](https://www.sqltutorial.org/sql-window-functions/) (rank over partition by etc)
-
-```python
-from pandasql import sqldf
-
-df = sqldf(
-"""
-SELECT 
-   Var1
-  ,Var2
-  ,count(*) as num_rows
-  ,avg(Var3) as Var3_avg
-FROM my_dataframe
-WHERE Var1 = 'xyz'
-group by 1,2
-having Var3_avg > 100
-;
-"""
-)
-```
-
-Create counter variable ```counter_var``` within each category of ```Var1``` by ascending ```Var2``` and descending ```Var3```
-```python
-from pandasql import sqldf
-
-df = sqldf(
-"""
-SELECT 
-   Var1
-  ,Var2
-  ,Var3
-  ,row_number() over (partition by Var1 order by Var2, Var3 desc) as counter_var
-FROM my_dataframe
-;
-"""
-)
-```
-
 ### String functions
 There is a good summary of the usual suspects [here](https://jakevdp.github.io/WhirlwindTourOfPython/14-strings-and-regular-expressions.html) including the ```methods``` below. 
 
@@ -364,6 +327,47 @@ For more info on regex look [here](https://jakevdp.github.io/WhirlwindTourOfPyth
 
 ```python
 all_data['Title'] = all_data.Name.str.extract(r',\s*([^.]*)\s*\.', expand=False)
+```
+
+
+
+### SQL to manipulate dataframes
+The awesome [pandasql](https://www.kdnuggets.com/2017/02/python-speak-sql-pandasql.html) package is basically the same as ```sqldf``` in R. It creates a temporary SQLite database in memory and lets you use SQL commands to manipulate your dataframes, including all the SQL favourites - joins, subqueries, case when, aggregation functions (sum, avg, count etc), [windows functions](https://www.sqltutorial.org/sql-window-functions/) (rank over partition by etc)
+
+```python
+from pandasql import sqldf
+
+df = sqldf(
+"""
+SELECT 
+   Var1
+  ,Var2
+  ,count(*) as num_rows
+  ,avg(Var3) as Var3_avg
+FROM my_dataframe
+WHERE Var1 = 'xyz'
+group by 1,2
+having Var3_avg > 100
+;
+"""
+)
+```
+
+Create counter variable ```counter_var``` within each category of ```Var1``` by ascending ```Var2``` and descending ```Var3```
+```python
+from pandasql import sqldf
+
+df = sqldf(
+"""
+SELECT 
+   Var1
+  ,Var2
+  ,Var3
+  ,row_number() over (partition by Var1 order by Var2, Var3 desc) as counter_var
+FROM my_dataframe
+;
+"""
+)
 ```
 
 ## Data Visualization
@@ -488,6 +492,16 @@ import dexplot as dxp
 dxp.scatter(x='Age', y='Fare', data=train_raw, split='Survived', row='Sex')
 ```
 ![image](https://user-images.githubusercontent.com/29695706/133924422-15816368-58a6-49b7-91e8-7cea06cb02e1.png)
+
+### Chart - Pairplot
+A very useful way of quickly visualising your data with a grid of scatter plots with histograms on the diagonal.
+
+```python
+import seaborn as sns
+sns.set(rc={"figure.dpi":150, 'savefig.dpi':150}) # set the resolution here
+sns.pairplot(all_data, hue='Survived', palette='coolwarm')
+```
+![image](https://user-images.githubusercontent.com/29695706/133995694-5de76fa4-5b3a-474d-b24a-706b382b8ed4.png)
 
 ### Chart - Boxplot and Violin plot
 Boxplot
