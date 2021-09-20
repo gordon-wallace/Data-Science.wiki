@@ -20,6 +20,7 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [SQL to manipulate dataframes](#sql-to-manipulate-dataframes)  |
 |**Data Visualization**| [Table - Crosstab - Two Variables](#table---crosstab---two-variables)    |
 |                  | [Table - Crosstab - Multiple Variables](#table---crosstab---multiple-variables) |
+|                  | [Table - Summary Statistics](#table---summary-statistics)       |
 |                  | [Chart - Bar Chart - Stacked](#chart---bar-chart---stacked)     |
 |                  | [Chart - Histogram](#chart---histogram)                         |
 |                  | [Chart - Scatter Plot](#chart---scatter-plot)                   |
@@ -322,6 +323,49 @@ FROM my_dataframe
 )
 ```
 
+### String functions
+There is a good summary of the usual suspects [here](https://jakevdp.github.io/WhirlwindTourOfPython/14-strings-and-regular-expressions.html) including the ```methods``` below. 
+
+ie for ```fox = "tHe qUICk bROWn fOx."```
+
+```fox.lower()``` converts to all lower case
+
+```fox.upper()``` converts to all upper case
+
+
+```line = '    this is the content      '```
+
+```line.strip()``` removes all leading and trailing spaces. There is also ```rstrip()``` and ```lstrip```
+
+```line.replace('t','')``` will remove all the 't' characters
+
+You can also fill / pad a string using
+```'435'.rjust(10, '0')``` to get ```0000000435```
+
+### Substring
+
+There are a few ways of doing this - don't forget that python indexing starts at 0 and that the first number is inclusive while the second is exclusive (annoying, I know). So ```myString[2 : 7]``` includes everything from index 2 (character 3) to index 6 (character 7)
+```python
+myString = "Mississippi"
+print(myString[4 :  ]) # issippi
+print(myString[  : 8]) # Mississi
+print(myString[2 : 7]) # ssiss
+```
+or using ```slicer```
+```python
+print(myString[slice(4, 99)]) # issippi
+print(myString[slice(0, 8)])  # Mississi
+print(myString[slice(2, 7)])  # ssiss
+
+```
+
+This example uses regular expressions to extract the title from a name field in the format ```Wallace, Mr. Gordon``` 
+For more info on regex look [here](https://jakevdp.github.io/WhirlwindTourOfPython/14-strings-and-regular-expressions.html)  or [here](https://docs.python.org/3/library/re.html#re-syntax)
+
+```python
+all_data['Title'] = all_data.Name.str.extract(r',\s*([^.]*)\s*\.', expand=False)
+```
+
 ## Data Visualization
 
 The grand daddy of charts in python is ```matplotlib``` but this is often unwieldy, so luckily there are more user friendly packages like ```seaborn``` and ```dexplot```, the latter being my fave as it is easy and beautiful (www.dexplo.org/dexplot/). You can create some pretty great interactive visualizations with ```altair``` (https://altair-viz.github.io/index.html) but the syntax is not that intuitive - for special occasions.
@@ -354,6 +398,23 @@ female C         0.976744  1.000000  0.652174
 male   C         0.404762  0.200000  0.232558
        Q         0.000000  0.000000  0.076923
        S         0.354430  0.154639  0.128302
+```
+
+### Table - Summary Statistics
+
+Easily create summary stats for combos of categorical variables
+```python
+train_raw.groupby(["Sex","Pclass"])['Survived'].describe().reset_index()
+```
+
+```
+      Sex  Pclass  count      mean       std  min  25%  50%  75%  max
+0  female       1   94.0  0.968085  0.176716  0.0  1.0  1.0  1.0  1.0
+1  female       2   76.0  0.921053  0.271448  0.0  1.0  1.0  1.0  1.0
+2  female       3  144.0  0.500000  0.501745  0.0  0.0  0.5  1.0  1.0
+3    male       1  122.0  0.368852  0.484484  0.0  0.0  0.0  1.0  1.0
+4    male       2  108.0  0.157407  0.365882  0.0  0.0  0.0  0.0  1.0
+5    male       3  347.0  0.135447  0.342694  0.0  0.0  0.0  0.0  1.0
 ```
 
 ### Chart - Bar Chart - Stacked
