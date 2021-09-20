@@ -15,6 +15,8 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [Change Variable Type](#change-variable-type)                  |
 |                  | [Drop Variable](#drop-variable)                                |
 |                  | [Recode Variable](#recode-variable)                            | 
+|                  | [Recode Nulls to category](#recode-nulls-to-category)          |
+|                  | [Create dummy variables from categorical](#create-dummy-variables-from-categorical)|
 |                  | [Rank and Sort](#rank-and-sort)                                |
 |                  | [Counter variable](#counter-variable)                          |
 |                  | [String functions](#string-functions)                          |
@@ -195,6 +197,11 @@ Summary Statistics of Numeric Variables. Adding ```include='all'``` gives summar
 my_dataframe.describe(include='all')
 ```
 
+Lists all variables in the dataframe with a count of all the ```nulls```
+```python 
+my_dataframe.isnull().sum()
+```
+
 ### Select rows and columns	
 These two are equivalent, with rows selection criteria first, then columns to display - all returned if nothing specified
 ```python
@@ -253,6 +260,20 @@ my_dataframe['points'] = my_dataframe.apply(my_function, axis=1)
 ```
 
 You can also do with a lambda function (a one-shot function that doesn't get named and kept for use later)
+
+### Recode Nulls to category
+
+This code replaces ```nulls``` with the value 'missing' so it is treated like a category so doesn't break various calcs / can be converted to a dummy variable with ```get_dummies```
+```python
+my_dataframe = my_dataframe.fillna('missing')
+```
+
+### Create dummy variables from categorical
+A lot of machine learning algorithms in python can't handle categorical variables, so these have to be converted to dummy variables with 1s or 0s flagging each level of the variable. Painful, but luckily there is a quick way of doing it!
+
+```python
+my_dataframe = pd.get_dummies(my_dataframe)
+```
 
 ### Rank and Sort
 Create Rank variable ```Var3_rank``` based on ```Var3``` across whole dataframe
