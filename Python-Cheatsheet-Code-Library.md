@@ -20,6 +20,7 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [Rank and Sort](#rank-and-sort)                                |
 |                  | [Counter variable](#counter-variable)                          |
 |                  | [String functions](#string-functions)                          |
+|                  | [Substring](#substring)                                        |
 |                  | [SQL to manipulate dataframes](#sql-to-manipulate-dataframes)  |
 |**Data Visualization**| [Table - Crosstab - Two Variables](#table---crosstab---two-variables)    |
 |                  | [Table - Crosstab - Multiple Variables](#table---crosstab---multiple-variables) |
