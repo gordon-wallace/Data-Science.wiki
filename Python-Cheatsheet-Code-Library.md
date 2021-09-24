@@ -31,6 +31,7 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [Chart - Pairplot](#chart---pairplot)                           |
 |                  | [Chart - Boxplot & Violin plot](#chart---boxplot-and-violin-plot) | 
 |                  | [Chart - Correlation Heatmap](#chart---correlation-heatmap)     | 
+|**Machine Learning**| [Create Training and Validation dataframes](#create-training-and-validation-dataframes) |
 
 
 ## Data Import	
@@ -560,3 +561,32 @@ sns.heatmap(
 ```
 
 ![image](https://user-images.githubusercontent.com/29695706/133925256-3e7b198f-6cde-4bc4-b13d-f194bc45526f.png)
+
+
+
+## Machine Learning
+
+There are a few different datascience-y packages, but the classic is scikit-learn, or ```sklearn``` which can do a lot of things, but can be a bit idiosyncratic. For example dependent and independent variables generally need to be in different dataframes.
+
+### Create Training and Validation dataframes
+You can use ```train_test_split``` to split the modeling data into 4 dataframes - training & validation data, each of which is also split into datasets for dependent (y) and independent (x) variables
+
+```python
+from sklearn.model_selection import train_test_split
+x_train, x_valid, y_train, y_valid = train_test_split(
+                                                      train.loc[:, train.columns != 'Survived']  # list the features / independent variables
+                                                     ,train["Survived"]    # list the target / dependent variable
+                                                     ,test_size=0.3        # this sets aside 30% of the rows for the validation dataframe
+                                                     ,stratify=train["Survived"]  # this ensures sample proportions of dependent var values are the same as the population
+                                                     ,random_state=123456  # a seed so results can be replicated
+                                                     )
+```
+
+If you really need to preserve sample size and are going to trust cross-validation to prevent overfitting and do without a validation dataset, then you can easily manually split the ```x``` and ```y``` data
+```python
+x_train     = train.loc[:, train.columns != 'Survived']
+y_train_pre = train.loc[:, train.columns == 'Survived']
+y_train     = y_train_pre.squeeze()  # convert one column dataframe to series for modelling
+```
+
+### 
