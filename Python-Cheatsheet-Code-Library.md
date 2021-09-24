@@ -569,7 +569,7 @@ sns.heatmap(
 There are a few different datascience-y packages, but the classic is scikit-learn, or ```sklearn``` which can do a lot of things, but can be a bit idiosyncratic. For example dependent and independent variables generally need to be in different dataframes.
 
 ### Create Training and Validation dataframes
-You can use ```train_test_split``` to split the modeling data into 4 dataframes - training & validation data, each of which is also split into datasets for dependent (y) and independent (x) variables
+You can use ```train_test_split``` to split the modeling data into 4 dataframes - training & validation data, each of which is also split into datasets for dependent ```y``` and independent ```x``` variables
 
 ```python
 from sklearn.model_selection import train_test_split
