@@ -31,7 +31,7 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [Chart - Pairplot](#chart---pairplot)                           |
 |                  | [Chart - Boxplot & Violin plot](#chart---boxplot-and-violin-plot) | 
 |                  | [Chart - Correlation Heatmap](#chart---correlation-heatmap)     | 
-|**Machine Learning**| [Create Training and Validation dataframes](#create-training-and-validation-dataframes) |
+|**Machine Learning**| [Create Training and Testing dataframes](#create-training-and-testing-dataframes) |
 
 
 ## Data Import	
@@ -568,7 +568,7 @@ sns.heatmap(
 
 There are a few different datascience-y packages, but the classic is scikit-learn, or ```sklearn``` which can do a lot of things, but can be a bit idiosyncratic. For example dependent and independent variables generally need to be in different dataframes.
 
-### Create Training and Validation dataframes
+### Create Training and Testing dataframes
 You can use ```train_test_split``` to split the modeling data into 4 dataframes - training & validation data, each of which is also split into datasets for dependent ```y``` and independent ```x``` variables
 
 ```python
