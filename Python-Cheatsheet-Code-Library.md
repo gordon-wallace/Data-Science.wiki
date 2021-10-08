@@ -727,8 +727,7 @@ print(grid_search.best_params_)
 
 I like to then re-run to model in a more conventional sense using these 'best' parameters so you have access to the normal model fit stats.
 
-```
-python
+```python
 # Re-run model with best parameters just to get access to more model diagnostics
 model = grid_search.best_estimator_
 
