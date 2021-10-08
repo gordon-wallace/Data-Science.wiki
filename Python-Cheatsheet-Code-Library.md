@@ -32,6 +32,8 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [Chart - Boxplot & Violin plot](#chart---boxplot-and-violin-plot) | 
 |                  | [Chart - Correlation Heatmap](#chart---correlation-heatmap)     | 
 |**Machine Learning**| [Create Training and Testing dataframes](#create-training-and-testing-dataframes) |
+|                  | [Classification - Random Forest](#classification---random-forest) | 
+
 
 
 ## Data Import	
@@ -653,8 +655,8 @@ A Random Forest is a collection of Decision Trees each run on a subset of rows a
  
 This code:
   - Assumes you've already split the data into train and test samples (see above)
-  - Uses a grid of model parameters to run multiple models using different combos of these to 'hypertune' the parameters
-  - Provides model fit statistics and plots (precision, recall, accuracy, confusion matrix, ROC curve, variable importance, tree plot)
+  - Uses a grid of model parameters to run multiple models using different combos of these to 'hypertune' the parameters (this doesn't necessarily protect you from overfitting, so use realistic param ranges and keep an eye on those fit stats!)
+  - Provides model fit statistics and plots ([precision, recall](https://developers.google.com/machine-learning/crash-course/classification/precision-and-recall), accuracy, confusion matrix, ROC curve, variable importance, tree plot)
   - Uses the final model to classify dataset not used in the training & testing
 
 ```python
@@ -718,6 +720,28 @@ for score in scores:
     print(classification_report(y_true, y_pred))
     print()
 ```
+The bit at the bottom is probably of most interest:
+```
+...
+Detailed classification report:
+
+The model is trained on the full development set.
+The scores are computed on the full evaluation set.
+
+              precision    recall  f1-score   support
+
+         0.0       0.78      0.80      0.79       128
+         1.0       0.70      0.67      0.68        87
+
+    accuracy                           0.75       215
+   macro avg       0.74      0.74      0.74       215
+weighted avg       0.75      0.75      0.75       215
+
+
+RandomForestClassifier(max_depth=4, max_features=4, min_samples_leaf=20, min_samples_split=60)
+{'bootstrap': True, 'max_depth': 4, 'max_features': 4, 'min_samples_leaf': 20, 'min_samples_split': 60, 'n_estimators': 100}
+```
+
 If that is too much info, you can just get the results for the 'best' combo of parameters
 ```python
 # Diagnostics of grid search
@@ -744,6 +768,91 @@ roc = plot_roc_curve(model, x_train, y_train, name = 'Train')
 roc = plot_roc_curve(model, x_test,  y_test,  name = 'Test', ax = roc.ax_) 
 plt.show()
 ```
+![image](https://user-images.githubusercontent.com/29695706/136503326-761240aa-4446-4062-bc05-55b137eba46b.png)
 
+To get an idea of the importance of the variables to the model:
+```python
+## Variable importance
+feature_names = x_train.columns
 
+importances = list(model.feature_importances_)
+std = np.std([tree.feature_importances_ for tree in model.estimators_], axis=0)
+forest_importances = pd.Series(importances, index=feature_names)
 
+fig, ax = plt.subplots()
+forest_importances.plot.bar(yerr=std, ax=ax)
+ax.set_title("Feature importances using MDI")
+ax.set_ylabel("Mean decrease in impurity")
+fig.tight_layout()
+```
+![image](https://user-images.githubusercontent.com/29695706/136505465-e47af71e-630a-4c26-897c-e4b202238f18.png)
+
+To get an idea of accuracy (precision, recall etc.):
+```python
+# Classification Report
+class1 = classification_report(y_test, y_test_pred)
+print("Classification Report:",)
+print (class1)
+
+accuracy = accuracy_score(y_test, y_test_pred)
+# print(f'Out-of-bag score estimate: {model.oob_score_:.2}')
+print(f'Mean accuracy score: {accuracy:.2}')
+```
+
+```
+Classification Report:
+              precision    recall  f1-score   support
+
+         0.0       0.78      0.80      0.79       128
+         1.0       0.70      0.67      0.68        87
+
+    accuracy                           0.75       215
+   macro avg       0.74      0.74      0.74       215
+weighted avg       0.75      0.75      0.75       215
+
+Mean accuracy score: 0.75
+```
+
+Although the Random Forest is a combo of (probably) hundreds of trees, it can be useful to plot individual trees for reality checking
+```python
+## Draw tree diagram for one tree from the Random Forest
+import graphviz
+from sklearn.tree import export_graphviz  
+from sklearn import tree
+
+dot_data= export_graphviz(model.estimators_[0]  # choose which tree to chart here (this is the first one)
+                          ,out_file = None 
+                          ,feature_names = x_train.columns  
+                          ,class_names = ['Died','Survived'] 
+                          ,filled = True
+                          ,rounded = True  
+                          ,special_characters = True, impurity = True)  
+graph = graphviz.Source(dot_data, format='png')  
+graph  
+```
+![image](https://user-images.githubusercontent.com/29695706/136505944-0bf2e0a9-dc1f-4bf0-bbcc-e4d2f534e10f.png)
+
+For the ever useful Confusion Matrix (2 ways to create this):
+```python
+# Confusion Matrix using Seaborn
+# cm = pd.DataFrame(confusion_matrix(y_train, y_train_pred))
+cm = pd.DataFrame(confusion_matrix(y_test, y_test_pred))
+cm_plt = sns.heatmap(cm, annot=True,linewidths=0.2, fmt='.0f')
+cm_plt.set( xlabel = "Predicted", ylabel = "Actual")
+
+# Confusion matrix straight from sklearn
+plot_confusion_matrix(model, x_test, y_test) 
+plt.show()
+```
+![image](https://user-images.githubusercontent.com/29695706/136506091-34179720-003c-4f23-a519-2d5583b7ee3a.png)
+
+Use model to predict as yet unseen data and export to CSV
+```python
+# Use model to predict to_predict dataset
+y_to_predict_pred = model.predict(x_to_predict.loc[:,x_to_predict.columns != 'PassengerId']) # exclude PassengerId as wasn't used in model
+y_to_predict_pred = y_to_predict_pred.astype('int') # for some reason prediction is float... convert to int
+
+output = pd.DataFrame({'PassengerId': x_to_predict.PassengerId, 'Survived': y_to_predict_pred})
+output.to_csv('D:/Maven & Boyg/Blah/rf_predictions.csv', index=False)
+print("Your submission was successfully saved!")
+```
