@@ -631,7 +631,7 @@ You can use ```train_test_split``` to split the modeling data into 4 dataframes 
 
 ```python
 from sklearn.model_selection import train_test_split
-x_train, x_valid, y_train, y_valid = train_test_split(
+x_train, x_test, y_train, y_test = train_test_split(
                                                       train.loc[:, train.columns != 'Survived']  # list the features / independent variables
                                                      ,train["Survived"]    # list the target / dependent variable
                                                      ,test_size=0.3        # this sets aside 30% of the rows for the validation dataframe
@@ -640,11 +640,111 @@ x_train, x_valid, y_train, y_valid = train_test_split(
                                                      )
 ```
 
-If you really need to preserve sample size and are going to trust cross-validation to prevent overfitting and do without a validation dataset, then you can easily manually split the ```x``` and ```y``` data
+If you really need to preserve sample size and are going to trust cross-validation to prevent overfitting and do without a test dataset, then you can easily manually split the ```x``` and ```y``` data
 ```python
 x_train     = train.loc[:, train.columns != 'Survived']
 y_train_pre = train.loc[:, train.columns == 'Survived']
 y_train     = y_train_pre.squeeze()  # convert one column dataframe to series for modelling
 ```
 
-### 
+### Classification - Random Forest
+Below is code for a Random Forest approach to a classic classification problem, the Kaggle Titanic survival competition.
+A Random Forest is a collection of Decision Trees each run on a subset of rows and variables which are then combined to make the final prediction. They work best when the component trees are independent (hence subsampling of both rows & columns), so beware correlated or closely related variables.
+ 
+This code:
+  - Assumes you've already split the data into train and test samples (see above)
+  - Uses a grid of model parameters to run multiple models using different combos of these to 'hypertune' the parameters
+  - Provides model fit statistics and plots (precision, recall, accuracy, confusion matrix, ROC curve, variable importance, tree plot)
+  - Uses the final model to classify dataset not used in the training & testing
+
+```python
+####### Random Forest Classifier
+from sklearn.ensemble import RandomForestClassifier # Random Forest Classifier
+from sklearn.model_selection import GridSearchCV    # Use grid of parameters to tune hyperparameters
+from sklearn.metrics import classification_report
+
+# Create the parameter grid - each combo of these values will be used to fit a separate model, so don't go too crazy!
+param_grid = {
+     'bootstrap': [True]
+    ,'max_depth': [3, 4, 5]         # max number of levels in trees
+    ,'max_features': [7,12,15]      # max number of features to use to generate each tree
+    ,'min_samples_leaf': [5,10,15]  # min number of cases required to justify a leaf's existence
+    ,'min_samples_split': [10, 20]  # min number of cases required to justify a node split's existence
+    ,'n_estimators': [100, 200]     # number of trees in the forest
+    }
+```
+The code below will probably give you a TLDR moment, but shows model fit deets for all the combos of params in the grid.
+```python
+# Precision = What proportion of positive identifications was actually correct? = TP / (TP + FP)
+# Recall    = What proportion of actual positives was identified correctly?     = TP / (TP + FN)
+scores = ['precision','recall']
+
+for score in scores:
+    print("# Tuning hyper-parameters for %s" % score)
+    print()
+
+    # Instantiate the grid search model
+    grid_search = GridSearchCV(
+                                 estimator = RandomForestClassifier()
+                                 , param_grid = param_grid
+                                 , cv = 5
+                                 , n_jobs = -1
+                                 , verbose = 2
+                                 , scoring='%s_macro' % score
+                                 )
+
+    # Fit the grid search to the data
+    grid_search.fit(x_train, y_train)
+
+    print("Best parameters set found on development set:")
+    print()
+    print(grid_search.best_params_)
+    print()
+    print("Grid scores on development set:")
+    print()
+    means = grid_search.cv_results_['mean_test_score']
+    stds = grid_search.cv_results_['std_test_score']
+    for mean, std, params in zip(means, stds, grid_search.cv_results_['params']):
+        print("%0.3f (+/-%0.03f) for %r"
+              % (mean, std * 2, params))
+        print()
+
+    print("Detailed classification report:")
+    print()
+    print("The model is trained on the full development set.")
+    print("The scores are computed on the full evaluation set.")
+    print()
+    y_true, y_pred = y_test, grid_search.predict(x_test)
+    print(classification_report(y_true, y_pred))
+    print()
+```
+If that is too much info, you can just get the results for the 'best' combo of parameters
+```python
+# Diagnostics of grid search
+print(grid_search.best_estimator_)
+print(grid_search.best_params_)
+```
+
+I like to then re-run to model in a more conventional sense using these 'best' parameters so you have access to the normal model fit stats.
+
+```
+python
+# Re-run model with best parameters just to get access to more model diagnostics
+model = grid_search.best_estimator_
+
+# Use model to predict test set
+y_test_pred = model.predict(x_test)
+y_train_pred = model.predict(x_train)
+
+
+### Model fit stats
+from sklearn.metrics import classification_report, accuracy_score, plot_confusion_matrix, confusion_matrix, plot_roc_curve
+
+# ROC for Training and Test on one chart (store the first graph as 'roc' & use its axis to plot second graph)
+roc = plot_roc_curve(model, x_train, y_train, name = 'Train') 
+roc = plot_roc_curve(model, x_test,  y_test,  name = 'Test', ax = roc.ax_) 
+plt.show()
+```
+
+
+
