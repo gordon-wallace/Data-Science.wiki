@@ -154,6 +154,64 @@ my_dataframe = pd.json_normalize(json_file
                                 )
 ```
 
+However, if you have more than one variable containing lists that you need to unlist (ie values contained in []) then you can't rely on just the ```record_path =['Variable name']``` parameter and may have to do it another way. 
+If your JSON data looks like this:
+
+```  
+{
+   'duration': 2400
+ , 'Metric1': [226.8, 226.8, 226.8, 226.8, 226.8, 226.8]
+ , 'Metric2': [234.6, 234.7, 234.7, 234.6, 234.6, 234.7]
+ , 'Metric3': [3.187, 0.0, 3.387, 0.504, 0.0, 0.897]
+ , 'timestamp': 1625878800
+ , 'Metric4': [0.56615, -0.00011, 0.50161, 0.08569, -5e-05, 0.07791]
+ , 'Metric5': [0.56615, 0.0, 0.50161, 0.08569, 2e-05, 0.07791]
+ , 'Metric6': [0.0, 0.00011, 0.0, 0.0, 7e-05, 1e-05]
+}
+```
+First convert to a dataframe with ```json_normalise```...
+```python
+my_dataset = pd.json_normalize(json_file)
+```
+...which will give you
+```
+	duration Metric1	                                Metric2                                    ...   timestamp  ...
+0	2400	[226.8, 226.8, 226.8, 226.8, 226.8, 226.8]	[234.6, 234.7, 234.7, 234.6, 234.6, 234.7] ...   1625878800 ...
+1	3600	[223.2, 223.2, 223.2, 223.2, 223.1, 223.2]	[234.7, 234.8, 234.8, 234.7, 234.7, 234.8] ...   1625882400 ...
+...
+```
+To unnest all the lists
+
+```python
+# identify non-nested variables to be 'copied down' when new rows are created by unnesting list variables
+my_dataset_flat = my_dataset.set_index(['timestamp','duration'])
+
+# unnest / transpose / reshape variables containing lists into rows
+my_dataset_flat = (
+                   my_dataset_flat.apply(
+                                         lambda x: pd.DataFrame(x.tolist(),index=x.index)
+                                                   .stack()
+                                                   .rename(x.name)
+                                        ).reset_index()
+                  )
+```
+Which will result in
+```
+	timestamp    duration level_2	Metric1	Metric2
+0	1625878800	2400	0	226.8	234.6
+1	1625878800	2400	1	226.8	234.7
+2	1625878800	2400	2	226.8	234.7
+3	1625878800	2400	3	226.8	234.6
+4	1625878800	2400	4	226.8	234.6
+5	1625878800	2400	5	226.8	234.7
+6	1625882400	3600	0	223.2	234.7
+7	1625882400	3600	1	223.2	234.8
+8	1625882400	3600	2	223.2	234.8
+9	1625882400	3600	3	223.2	234.7
+10	1625882400	3600	4	223.1	234.7
+11	1625882400	3600	5	223.2	234.8
+```
+
 
 ## Data Export
 ### Export CSV
