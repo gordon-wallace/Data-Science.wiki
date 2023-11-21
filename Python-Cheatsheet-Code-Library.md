@@ -6,6 +6,7 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [Import Delimited](#import-delimited)                          |
 |                  | [Import Excel](#import-excel)                                  | 
 |                  | [Import JSON](#import-json)                                    |
+|                  | [Import from Database](#import-from-database)                  |
 |**Data Export**   | [Export CSV](#export-csv)                                      | 
 |                  | [Export delimited](#export-delimited)                          |
 |                  | [Export Excel](#export-excel)                                  | 
@@ -215,6 +216,47 @@ Which will result in
 11	1625882400	3600	5	223.2	234.8
 ```
 
+### Import from Database
+The code below show how to connect to SQL Server using Microsoft Active Directory credentials and return a dataframe to Python via the function ```sql_query_sqlserver``` defined below.
+```python
+## Create function to query SQL Server GDW and return Dataframe
+
+from urllib import parse
+from sqlalchemy import create_engine
+from sqlalchemy.sql import text
+import pandas as pd
+
+def sql_query_sqlserver(sql_query):
+    
+    # INPUT <---- SQL String
+    # OUTPUT ---> Dataframe with data returned by the SQL
+    
+    # building connection string & engine
+    connecting_string = 'Driver={ODBC Driver 18 for SQL Server};Server=tcp:database_path,port;Database=Database_name;Encrypt=yes;TrustServerCertificate=no;Connection Timeout=30;Authentication=ActiveDirectoryIntegrated'
+    params = parse.quote_plus(connecting_string)
+    engine = create_engine("mssql+pyodbc:///?odbc_connect=%s" % params)
+    
+    # connect to SQL server
+    with engine.connect() as conn:
+        result = conn.execute(text(sql_query))
+        rows = result.fetchall()
+    
+    # pushing results to a Dataframe
+    df = pd.DataFrame(rows, columns=result.keys())
+    return df
+```
+
+Now call the function sending passthrough SQL to SQL Server and returning dataframe ```my_df```
+```python
+# Pull data from table in SQL Server
+sql_string = """
+  select *
+  FROM schema.table
+  WHERE 
+"""
+
+my_df = sql_query_sqlserver(sql_string)
+```
 
 ## Data Export
 ### Export CSV
