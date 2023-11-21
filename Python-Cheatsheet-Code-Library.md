@@ -466,7 +466,7 @@ conn = sqlite3.connect(r"C:/Users/GordonWallace/sqlite/MnB_sandpit.sqlite3")
 conn.close()
 ```
 
-Next, send dataframes to SQLite to become database tables (here done via function df_to_sqlite):
+Next, send dataframes to SQLite to become database tables (here done via function ```df_to_sqlite```):
 ```python
 ## Send Dataframe to SQLite database table
 
@@ -489,7 +489,7 @@ def df_to_sqlite(database_name, database_directory, table_name, dataframe):
     conn.commit()
     conn.close()
 ```
-then call the function to send dataframe "my_df" to table "titanic_train" in SQLite database "MnB sandpit":
+then call the function to send dataframe ```my_df``` to table ```titanic_train``` in SQLite database ```MnB sandpit```:
 ```python
 df_to_sqlite("MnB_sandpit", "C:/Users/GordonWallace/sqlite", "titanic_train", my_df)
 ```
