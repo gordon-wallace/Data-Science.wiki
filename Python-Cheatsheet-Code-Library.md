@@ -217,6 +217,7 @@ Which will result in
 ```
 
 ### Import from Database
+#### SQL Server
 The code below show how to connect to SQL Server using Microsoft Active Directory credentials and return a dataframe to Python via the function ```sql_query_sqlserver``` defined below.
 ```python
 ## Create function to query SQL Server GDW and return Dataframe
@@ -256,6 +257,17 @@ sql_string = """
 """
 
 my_df = sql_query_sqlserver(sql_string)
+```
+
+#### SQLite
+Creates dataframe ```my_df``` from SQLite database ```MnB_sandpit``` table ```titanic_train```
+```python
+import sqlite3
+import pandas as pd
+
+conn = sqlite3.connect(r"C:/Users/GordonWallace/sqlite/MnB_sandpit.sqlite3")
+
+my_df = pd.read_sql('select * from titanic_train', conn)
 ```
 
 ## Data Export
