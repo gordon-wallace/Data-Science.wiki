@@ -22,6 +22,7 @@ This is a work in progress - a collection of code/tricks useful as a reminder of
 |                  | [String functions](#string-functions)                          |
 |                  | [Substring](#substring)                                        |
 |                  | [SQL to manipulate dataframes](#sql-to-manipulate-dataframes)  |
+|                  | [Use SQLite database to store and manipulate dataframes](#use-sqlite-database-to-store-and-manipulate-dataframes)  |
 |**Data Visualization**| [Table - Crosstab - Two Variables](#table---crosstab---two-variables)    |
 |                  | [Table - Crosstab - Multiple Variables](#table---crosstab---multiple-variables) |
 |                  | [Table - Summary Statistics](#table---summary-statistics)       |
@@ -415,7 +416,7 @@ all_data['Title'] = all_data.Name.str.extract(r',\s*([^.]*)\s*\.', expand=False)
 
 
 ### SQL to manipulate dataframes
-The awesome [pandasql](https://www.kdnuggets.com/2017/02/python-speak-sql-pandasql.html) package is basically the same as ```sqldf``` in R. It creates a temporary SQLite database in memory and lets you use SQL commands to manipulate your dataframes, including all the SQL favourites - joins, subqueries, case when, aggregation functions (sum, avg, count etc), [windows functions](https://www.sqltutorial.org/sql-window-functions/) (rank over partition by etc)
+The awesome [pandasql](https://www.kdnuggets.com/2017/02/python-speak-sql-pandasql.html) package is basically the same as ```sqldf``` in R. It creates a temporary SQLite database in memory and lets you use SQL commands to manipulate your dataframes, including all the SQL favourites - joins, subqueries, case when, aggregation functions (sum, avg, count etc), [window functions](https://www.sqltutorial.org/sql-window-functions/) (rank over partition by etc)
 
 ```python
 from pandasql import sqldf
@@ -452,6 +453,73 @@ FROM my_dataframe
 """
 )
 ```
+
+### Use SQLite database to store and manipulate dataframes
+One of the fastest and most convenient ways of exploring and manipulating complex data in Python is to turn dataframes into database tables in SQLite. You can then use the pretty amazing free database [IDE DBeaver](https://dbeaver.io/download/) to get a first look at your data, with all the ease of SQL and an interface designed for quick analysis. You can then embed any SQL used to manipulate data into Python via passthrough queries (just like the old days in SAS!) and of course bring back into a dataframe if needed.
+
+First, create the SQLite database (most systems already have SQLite installed for other purposes)
+```python
+## Create local SQLite database for storing and viewing dataframes
+import sqlite3
+
+conn = sqlite3.connect(r"C:/Users/GordonWallace/sqlite/MnB_sandpit.sqlite3")
+conn.close()
+```
+
+Next, send dataframes to SQLite to become database tables (here done via function df_to_sqlite):
+```python
+## Send Dataframe to SQLite database table
+
+import sqlite3
+import os
+import pandas as pd
+
+def df_to_sqlite(database_name, database_directory, table_name, dataframe):
+    
+    # INPUT <---- Database name & location, new table name, dataframe
+    # OUTPUT ---> nil
+    
+    database_path = os.path.join(database_directory, f"{database_name}.sqlite3")
+    conn = sqlite3.connect(database_path)
+
+    # Create SQL from dataframe
+    dataframe.to_sql(table_name, conn, if_exists='replace', index=False)
+
+    # Commit the changes and close the database connection
+    conn.commit()
+    conn.close()
+```
+then call the function to send dataframe "my_df" to table "titanic_train" in SQLite database "MnB sandpit":
+```python
+df_to_sqlite("MnB_sandpit", "C:/Users/GordonWallace/sqlite", "titanic_train", my_df)
+```
+
+Once the tables exist, you can use passthrough SQL to manipulate them (including all the normal SQL tricks such as creating, altering, updating tables, grouping by, window functions etc):
+```python
+# Send pass-through SQL to SQLite
+con = sqlite3.connect("C:/Users/GordonWallace/sqlite/MnB_sandpit.sqlite3")
+cursor = con.cursor()
+
+cursor.execute(
+"""
+alter table titanic_train
+add high_risk_flag
+"""
+)
+con.commit()
+
+cursor.execute(
+"""
+update titanic_train
+set high_risk_flag = case when Sex = 'male' and Pclass = 3 then 'High Risk' else null end
+;
+"""
+)
+con.commit()
+
+cursor.close()
+```
+
 
 ## Data Visualization
 
