@@ -574,6 +574,15 @@ con.commit()
 cursor.close()
 ```
 
+To bring back from SQLite into a dataframe its pretty simple. The code below creates dataframe ```my_df``` from SQLite database ```MnB_sandpit``` table ```titanic_train```
+```python
+import sqlite3
+import pandas as pd
+
+conn = sqlite3.connect(r"C:/Users/GordonWallace/sqlite/MnB_sandpit.sqlite3")
+
+my_df = pd.read_sql('select * from titanic_train', conn)
+```
 
 ## Data Visualization
 
