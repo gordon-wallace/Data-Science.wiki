@@ -43,7 +43,7 @@ This is generally done using pandas, which imports to a DataFrame. The following
 
 If your file has no variable names use ```header = None```, you can manually create variable names using ```names=('Var1', 'Var2', 'Var3', 'Var4')```
 Rows can be skipped with ```skiprows = ```
-More info about importing specific ranges etc available at [pandas](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.read_excel.html)
+More info about importing specific ranges etc available at [pandas](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.read_excel.html) or with some code examples [here] (https://www.listendata.com/2017/02/import-data-in-python.html#:~:text=Import%20CSV%20files,-To%20import%20a&text=You%20need%20to%20include%20header,name%20(header)%20in%20data.&text=We%20can%20include%20column%20names%20by%20using%20names%3D%20option.&text=The%20variable%20names%20can%20also,by%20using%20the%20following%20command.&text=You%20don%27t%20need%20to,to%20fetch%20data%20from%20URL.)
 
 ### Import CSV	
 ```python
